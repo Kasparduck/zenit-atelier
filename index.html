@@ -632,7 +632,7 @@ const serie = (nome, da, a) => Array.from({ length: a - da + 1 }, (_, k) => nome
 let linguaDetta = false;
 const inLingua = src => document.documentElement.lang === 'en' ? src + (src.includes('?') ? '&' : '?') + 'lang=en' : linguaDetta ? src + (src.includes('?') ? '&' : '?') + 'lang=it' : src;
 const SITI = [
-  { nome: 'STUDIO ANGELICATA', telefono: true, src: 'siti/angelicata/index.html', fondo: '#f4ede3', esce: '#f6efe5', fa: "Studio legale · calcola le scadenze, capisce le parole della gente, mette in ordine le richieste",
+  { nome: 'STUDIO ANGELICATA', telefono: true, src: 'siti/angelicata/index.html', fondo: '#f4ede3', fa: "Studio legale · calcola le scadenze, capisce le parole della gente, mette in ordine le richieste",
     carte: [serie('angelicata', 1, 8), serie('angelicata', 9, 15)] },
   { nome: 'HORA VERA', telefono: true, src: 'siti/horavera/ora-vera.html', fondo: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
     carte: [serie('hora', 1, 8), serie('hora', 9, 14)] }
@@ -1309,8 +1309,8 @@ function preparaPieno(i) {
     if (!(aperto && luceTornata)) pieno.contentWindow.postMessage({ rovescio: 1, foto: scuro(i) ? 1 : .6 }, '*');   // arrivato dopo che la luce è tornata: resta com'è
     sonno = setTimeout(() => { if (pienoDi === i && !aperto) paginaPiena.classList.add('dorme'); }, 4500);   // fatta la sua entrata, il sito nascosto si ferma
   };
-  // (17/11) «esce»: il colore intorno al sito mentre esce, per i siti che NON escono capovolti ma con una veste loro (lo studio esce chiaro, come
-  // nell'immagine di Franco, e poi diventa petrolio: la veste sta nel suo colori.css). Senza «esce» resta il fondo capovolto, come sempre.
+  // (17/11) «esce»: il colore intorno al sito mentre esce, per i siti che NON escono capovolti ma con una veste loro (dal 12/12 nessuno: lo Studio è tornato ai colori
+  // originali ed esce capovolto come gli altri). Senza «esce» resta il fondo capovolto, come sempre.
   misure(); cerchio.style.background = SITI[i].esce || rovescioDi(SITI[i].fondo); pieno.src = inLingua(SITI[i].src);
 }
 const preparaTraPoco = (i, ms) => { clearTimeout(preparo); preparo = setTimeout(() => { if (!aperto) preparaPieno(i); }, ms); };
