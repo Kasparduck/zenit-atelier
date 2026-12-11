@@ -1243,7 +1243,7 @@ function saliEApri(i, apri = true) {   // apri = false (11/12): il nome sale e s
   let giro = Promise.resolve();
   if (v.classList.contains('in-alto')) { void v.getBBox(); v.classList.add('lampo'); }   // la piastrina riparte da capo: si accende adesso
   else { let meta = -i * PASSO_NOMI; while (meta - angNomi > 180) meta -= 360; while (meta - angNomi < -180) meta += 360; giro = anima(angNomi, meta, TEL ? 500 : 1100, a => { if (mio !== giroSalita) return; angNomi = a; disegnaNomi(); }); }
-  giro.then(() => attesa(T_NOME)).then(() => { if (mio !== giroSalita) return; salendo = false; v.classList.remove('lampo'); if (apri && !aperto) apriSito(i); });
+  giro.then(() => attesa(T_NOME)).then(() => { if (mio !== giroSalita) return; salendo = false; v.classList.remove('lampo'); if (apri && !aperto) apriSito(i); else if (!apri && !aperto && i !== attivo) mostraSito(i); });   // 11/12: arrivato in alto, nella lente entra il SUO sito (prima restava quello di prima)
 }
 // l'apertura in attesa si annulla (sul telefono, quando si sceglie un altro sito: puntino, dito che sfoglia, ghiera presa). Dice se ce n'era una
 function annullaSalita() { if (!salendo) return false; giroSalita++; salendo = false; document.querySelectorAll('.voce.lampo').forEach(v => v.classList.remove('lampo')); return true; }
