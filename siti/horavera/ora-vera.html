@@ -3,6 +3,18 @@
 <head>
 <meta charset="utf-8">
 <script>if (window.top === window.self) location.replace("https://turquoise-skills-289091.framer.app/ora-vera" + location.search + location.hash)</script>
+<script>/* il fermo immagine nella vetrina (11/12/2026): lo mette strumenti/prepara-vetrina-online.js */
+(() => { if (parent === window || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const gioca = HTMLMediaElement.prototype.play; let ferma = false, chiesto = false, tra = 0;
+  const film = () => document.getElementById("filmato");
+  HTMLMediaElement.prototype.play = function () { if (ferma && this.id === "filmato") { chiesto = true; return new Promise(() => {}); } return gioca.call(this); };
+  const parti = () => { clearTimeout(tra); if (!ferma) return; ferma = false; const v = film(); if (v && chiesto) { chiesto = false; v.play().catch(() => {}); } };
+  addEventListener("message", e => { const d = e.data; if (e.source !== parent || !d || !("rovescio" in d) || d.rovescio === "fatto") return;
+    if (d.rovescio) { if (ferma) return; ferma = true; const v = film(); if (v && !v.paused) { chiesto = true; v.pause(); } if (v && v.currentTime > 0) v.currentTime = 0; return; }
+    clearTimeout(tra); tra = setTimeout(parti, d.ms || 0); });
+  for (const tipo of ["wheel", "keydown", "touchstart", "pointerdown"]) addEventListener(tipo, parti, { capture: true, passive: true });
+  window.FERMO_VETRINA = () => ferma;   /* per le prove */
+})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Hora Vera · L'ora vera</title>
