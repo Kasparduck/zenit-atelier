@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La cantina — le frasi nel film</title>
+<!--
+  Prova del 23/11/2026. Il film d'apertura avanza con lo scorrimento e la storia di Tullio compare in tre momenti, su tre veli fatti dei materiali della storia.
+  Le parole di Franco, alla lettera, da spuntare sugli scatti:
+   1. il primo testo «sul vino rosso trasparente», «dopo che il sole lo illumina e schiarisce», fino a poterci «scrivere nero», su «un fondo più chiaro»;
+   2. il secondo «dove c'è porta prima di scendere», «accompagnando un pezzo di discesa»;
+   3. il terzo «nella stanza sotterranea dopo le scale e fino alla bottiglia»;
+   4. «non deve comparire tutto in una volta»: le righe girano «come su un rullo», «sale la prima, poi la seconda»;
+   5. nella seconda parte «la trasparenza verde della bottiglia vuota», che «all'inizio rende più scuro il filmato»;
+   6. «avanziamo col filmato» mentre scendiamo.
+  La terza parte (proposta di Claude, «Proviamo dai»): la polvere bianca della pietra alla luce della lampadina.
+  RIFATTI LA SERA DEL 23/11 sulle parole di Franco, alla lettera (da spuntare sugli scatti):
+   A. «il vino che scherma lo vorrei vedere fin dall'inizio. Magari facciamolo più scuro e aumentiamo solo la trasparenza man mano mentre arrivano le righe del testo»;
+   B. «al vetro della bottiglia facciamo occupare anche solo una parte (la superiore sempre) dello schermo. La forma assomiglia a quella di una ghigliottina, ma il bordo è tutto
+      frastagliato al modo un coccio di vetro rotto. Anche qui, aumentiamo solo la trasparenza, niente effetti di luce perché disturbano l'occhio»;
+   C. nell'ultima parte «più una polvere cinerea che scende, evidentemente però con un bordo non dritto o lineare o orizzontale da rettangolo fino a metà schermo. Questa polvere
+      cinera va a rarefarsi nella sua caduta prima di farsi anche un po' bianca e nel mentre, cadendo, compaiono le scritte».
+  SOSTITUITI LA SERA DEL 29/11 DAL QUADRANTE (Franco: «trovate eccessive ora come ora»; parole sue alla lettera nello stile, «IL QUADRANTE»): niente vino che cola,
+  vetro che si rompe, polvere che cade; un quarto di cerchio trasparente che resta per tutto il racconto e passa piano dal rosso al verde al bianco (fra tre proposte:
+  «Vai con la 3»), e le frasi su una fascia d'ombra come la scrittura di Nives. velo.js e vetro-rotto.js sono nel Cestino; con il vetro se n'è andato il monogramma inciso.
+  Prova di leggibilità: ?testo=0 nasconde le righe (si misura il fondo dietro di loro).
+  Le frasi sono scelte da Claude dalla storia approvata (progetti/vetrina/cantina/voce/testi.md): le sceglie Franco.
+  Prove: ?p=0.2 ferma lo scorrimento a quel punto (per le foto); window.FRASI.stato() dice parte, tempo del film, righe visibili.
+-->
+<style>
+  html, body { margin: 0; background: #0b0806; color: #efe6d8; font-family: Georgia, 'Times New Roman', serif; }
+  .scena { position: relative; height: 1600vh; height: 1600svh; }
+  .incollato { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; justify-content: center; background: #0b0806; }
+  .palco { position: relative; height: 100%; width: 100%; max-width: calc(100vh * 9 / 16); max-width: calc(100svh * 9 / 16); overflow: hidden; isolation: isolate; background: #0b0806; }
+  .palco video, .palco canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .palco video { object-fit: cover; }
+  .frasi { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .frasi .riga { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; line-height: 1; will-change: transform, opacity;
+          text-shadow: 0 0 10px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5); }
+  /* IL QUADRANTE (29/11/2026 sera; fra tre proposte Franco: «Vai con la 3») al posto dei tre veli (vino che cola, vetro che si rompe, polvere che cade). Franco: «trovate eccessive ora
+     come ora, le sostituirei semplicemente con una schermatura più trasparente e meno opaca che dura più a lungo, sempre dello stesso colore e che assomiglia al
+     quadrante di un cerchio. Nello specifico il quadrante in basso a sinistra di un cerchio. Un quadrante che non parte proprio dall'angolo in alto a sinistra
+     dello schermo»; «niente liquido che cola all'inizio, solo una semplice schermatura del colore del vino ma non così densa, opaca e "collosa"».
+     Il cerchio ha il centro in alto a destra; misure e colore li mette lo script (--qx, --qy, --qr, --qs, --qc); si accende e si spegne solo con l'opacità. */
+  .quarto-cerchio { position: absolute; inset: 0; pointer-events: none; opacity: 0; will-change: opacity;
+               background: radial-gradient(circle var(--qr, 300px) at var(--qx, 100%) var(--qy, 0px), var(--qc, transparent) calc(var(--qr, 300px) - var(--qs, 2px)), transparent var(--qr, 300px)); }
+  /* le frasi bianche su una fascia d'ombra, la stessa della scrittura a mano di Nives (Franco: «Le scritte bianche potrebbero avere uno sfondo ombreggiato
+     esattamente come abbiamo fatto per la scrittura a mano di Nives»; stanza.css, «PIÙ LEGGIBILI») */
+  .frasi .ombra-righe { position: absolute; left: 0; right: 0; opacity: 0; will-change: opacity;
+                        background: linear-gradient(to bottom in oklab, rgba(11, 8, 6, 0), rgba(11, 8, 6, .56) 24%, rgba(11, 8, 6, .56) 76%, rgba(11, 8, 6, 0)); }
+  .scorri { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; letter-spacing: .34em;
+            text-transform: uppercase; color: rgba(244, 236, 222, .9); text-shadow: 0 1px 8px rgba(0,0,0,.6); transition: opacity .5s; pointer-events: none; }
+  /* I SEGNALIBRI (24/11/2026). Franco: «la scritta i vini la mettiamo già nel filmato?»; «una cosa bella seguendo le nostre skill e non due semplici banali scritte.
+     Non altri movimenti se no sembra un fuoco d'artificio… adesso bisogna anche essere funzionali senza essere omologati». Due nastri di stoffa del quaderno, FERMI,
+     che pendono dal bordo alto del film: color vino «I vini», color pietra «Visita · 25 €» (il prezzo in chiaro: 0 siti su 99 lo scrivono). Portano al quaderno. */
+  .segni { position: absolute; top: 0; right: calc((100% - min(100%, 100vh * 9 / 16)) / 2 + 12px); right: calc((100% - min(100%, 100svh * 9 / 16)) / 2 + 12px); z-index: 4; display: flex; gap: 8px; align-items: flex-start; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .55)); }
+  .segno { position: relative; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; min-width: 54px; padding: 13px 11px 24px;
+           text-decoration: none; font: 12px/1.25 Georgia, 'Times New Roman', serif; letter-spacing: .14em; text-transform: uppercase; -webkit-tap-highlight-color: transparent;
+           clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 11px), 0 100%); }
+  .segno::before { content: ''; position: absolute; top: 0; bottom: 15px; left: 4px; right: 4px; border-left: 1px dashed currentColor; border-right: 1px dashed currentColor; opacity: .32; }
+  .segno.vini { min-height: 68px; color: #f3ead9; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px), #6a1b26; }
+  .segno.visita { min-height: 80px; color: #2a1d14; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .045) 0 1px, transparent 1px 3px), #d8cdb8; }
+  .segno.lingua { min-height: 60px; color: #f3ead9; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 3px), #1f4a2c; }   /* la lingua: il verde del vetro */
+  .segno small { display: block; margin-top: 5px; font-size: 12px; letter-spacing: .04em; text-transform: none; font-style: italic; }
+  @media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) { .segni { right: 8px; gap: 6px; } .segno { padding-left: 9px; padding-right: 9px; } }   /* di traverso: nella fascia nera, non sopra le righe */
+  .segno:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+  /* IL QUADERNO DELLA CANTINA: la storia finisce con Nives che scrive nel quaderno, il sito riparte da lì. Le colonne sono quelle del canone (l'annata, chi);
+     le prime due righe sono quelle appena lette, le altre i vini di oggi, scritti ancora da Nives, con il prezzo a matita nel margine: è anche l'elenco asciutto
+     per chi ha fretta. Toccando un vino si apre la sua nicchia; l'ultima riga è vuota: scriverci il proprio nome è prenotare la visita. Niente animazioni. */
+  .quaderno { display: flex; justify-content: center; padding: 56px 0 96px; background: #0b0806; scroll-margin-top: 0; }
+  .foglio { --an: 58px; box-sizing: border-box; width: calc(100% - 24px); max-width: 520px; padding: 26px 16px 30px; color: #2a1d14; border-radius: 2px;
+            background: linear-gradient(90deg, transparent calc(16px + var(--an) + 5px), rgba(140, 40, 30, .38) calc(16px + var(--an) + 5px), rgba(140, 40, 30, .38) calc(16px + var(--an) + 6px), transparent calc(16px + var(--an) + 6px)), #ebe2cf;
+            box-shadow: 0 12px 44px rgba(0, 0, 0, .55); }
+  .intesta, .sottotitolo { position: relative; background: #ebe2cf; }   /* la riga del margine passa sotto il titolo, non attraverso */
+  .intesta { margin: 0; padding-bottom: 4px; text-align: center; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; color: #6b5a48; }
+  .sottotitolo { margin: 0 0 20px; text-align: center; font-size: 14px; font-style: italic; color: #6b5a48; }
+  .colonne, .riga-q { display: grid; grid-template-columns: var(--an) 1fr auto; column-gap: 12px; }
+  .colonne { padding: 0 0 7px; border-bottom: 1px solid rgba(60, 80, 110, .38); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: #6b5a48; }
+  .colonne span:last-child { text-align: right; }
+  .riga-q { box-sizing: border-box; width: 100%; min-height: 52px; padding: 12px 0 11px; align-items: baseline; text-align: left; color: inherit; font: inherit;
+            background: none; border: 0; border-bottom: 1px solid rgba(60, 80, 110, .28); -webkit-tap-highlight-color: transparent; }
+  .riga-q .an, .riga-q .chi { font-size: 17px; font-style: italic; }
+  .riga-q .nome { display: block; margin-top: 3px; font-size: 14px; line-height: 1.35; color: #4a3c30; }
+  .riga-q .prezzo { font-size: 15px; font-style: italic; color: #4a3c30; white-space: nowrap; }
+  .storica { color: #4a3c30; }
+  .storica .prezzo { font-size: 12px; letter-spacing: .04em; }
+  .stacco { height: 26px; border-bottom: 1px solid rgba(60, 80, 110, .28); }
+  .vino { cursor: pointer; }
+  .vino .prezzo::after { content: ' ›'; color: #6a1b26; }
+  .vino[aria-expanded="true"] { background: rgba(106, 27, 38, .07); }
+  .vino[aria-expanded="true"] .prezzo::after { content: ' ‹'; }
+  .vino:focus-visible { outline: 2px solid #6a1b26; outline-offset: 2px; }
+  .nicchia { margin: 0 -16px; background: #1a120c; color: #efe6d8; }
+  .nicchia img { display: block; width: 100%; height: auto; }
+  .scheda { padding: 14px 16px 18px; font-size: 15px; line-height: 1.55; }
+  .scheda p { margin: 0 0 12px; }
+  .ordina { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .passo { width: 44px; height: 44px; border: 1px solid rgba(239, 230, 216, .45); background: none; color: inherit; font: 20px/1 Georgia, serif; border-radius: 2px; }
+  .quante { min-width: 6.5em; text-align: center; font-style: italic; }
+  .compra, .scrivi { min-height: 48px; padding: 0 18px; border: 0; border-radius: 2px; font: 15px Georgia, 'Times New Roman', serif; letter-spacing: .06em; cursor: pointer; }
+  .compra { background: #efe6d8; color: #2a1d14; flex: 1 1 auto; }
+  .esito { margin: 10px 0 0; font-size: 14px; font-style: italic; color: rgba(239, 230, 216, .8); }
+  .tua { display: block; padding: 16px 0 6px; scroll-margin-top: 12px; }
+  .tua .prima { display: grid; grid-template-columns: var(--an) 1fr; column-gap: 12px; align-items: baseline; }
+  .tua .an { font-size: 17px; font-style: italic; color: #6b5a48; }
+  .tua .offerta { font-size: 15px; line-height: 1.45; }
+  .tua .offerta b { font-weight: normal; font-style: italic; color: #6a1b26; }
+  .campi { margin: 12px 0 0 calc(var(--an) + 12px); display: grid; gap: 4px; min-width: 0; }
+  .campi label { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #6b5a48; }
+  .campi input { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 6px 0; margin: 0 0 8px; border: 0; border-bottom: 1px dashed #6b5a48; border-radius: 0;
+                 background: transparent; color: #2a1d14; font: italic 17px Georgia, 'Times New Roman', serif; }
+  .campi input:focus { outline: none; border-bottom: 1px solid #6a1b26; }
+  .due { display: grid; grid-template-columns: minmax(0, 1fr) 5.8em; column-gap: 14px; }
+  .due > div, .campi input[type="date"] { min-width: 0; }
+  @media (max-width: 340px) { .due { grid-template-columns: minmax(0, 1fr) 4.2em; column-gap: 10px; } }   /* a 320 la data si leggeva tagliata («07/12/2»): «quanti» cede un poco */
+  .scrivi { margin-top: 6px; padding: 8px 18px; background: #6a1b26; color: #f3ead9; }
+  .scrivi small { display: block; margin-top: 2px; font-size: 12px; font-style: italic; letter-spacing: .02em; opacity: .85; }
+  /* la riga d'errore sotto il campo (29/11): si vede solo dopo che si è toccato il campo o si è provato a prenotare; il campo sbagliato prende il tratto pieno color vino */
+  .campi .errore { margin: -4px 0 8px; font-size: 14px; line-height: 1.35; font-style: italic; color: #6a1b26; }
+  .due .errore { grid-column: 1 / -1; }
+  .campi input[aria-invalid="true"] { border-bottom: 1px solid #6a1b26; }
+  .scritto { margin: 12px 0 0 calc(var(--an) + 12px); font-size: 15px; line-height: 1.5; font-style: italic; }
+  .piede a { color: #6a1b26; }
+  .piede { margin: 22px 0 0; text-align: center; font-size: 13px; line-height: 1.5; color: #6b5a48; }
+  /* LE NICCHIE DOPO IL FILM (29/11/2026; Franco, 24/11: «Le nicchie sotterranee, dopo l'ultima scena e una fase di transizione tipo fade out o altro potrebbero
+     riaffiorare gradualmente nella camera sotterranea, anche se, come dire, in penombra o altro»). La stanza (../nicchie/stanza.css e stanza.js) comincia
+     dove il film arriva alla fine e gli sta sopra, trasparente; il film resta incollato ancora per la «coda» (90 schermi su cento), il tempo che la tela della
+     stanza salga e copra tutto. I segnalibri stanno su un'asta incollata che vale per film e stanza, e se ne va quando la stanza comincia a scorrere via:
+     .lungo finisce uno schermo prima della stanza (margine sotto negativo), il quaderno riparte dove la stanza finisce. */
+  .lungo { display: flow-root; --coda: 90vh; --schermo: 100vh; }
+  @supports (height: 1svh) { .lungo { --coda: 90svh; --schermo: 100svh; } }
+  .asta { position: sticky; top: 0; height: 0; z-index: 5; }
+  .coda { position: absolute; top: 0; left: 0; width: 0; height: var(--coda); visibility: hidden; pointer-events: none; }
+  .st-scena.dopo-film { margin-top: calc(-1 * var(--schermo) - var(--coda)); margin-bottom: calc(-1 * var(--schermo)); }
+  .lungo + .quaderno { margin-top: 100vh; margin-top: 100svh; }
+  /* IL SIGILLO DI BRACE SULLA HOME (29/11/2026). Franco: «Mancherebbe un tocco che spezza quella che adesso sembra una colla rossa. Tipo una scritta sulla
+     cantina, i nomi dei proprietari o una cosa del genere sulla HOME. Una scritta bella di brace o fuoco come quella che si accende sull'anello nel film Il Signore
+     degli Anelli. Ovviamente non in elfico… La scritta si spegne man mano che il rosso si schiarisce»; poi: «qualcosa di bello dal punto di vista tipografico,
+     molto raffinato proprio come le scritte elfiche sull'anello. Ovviamente ben calcolate nella geometria e niente di fatto a mano». Fra tre prove (iscrizione
+     romana, sigillo ad anello, onciale) ha scelto il sigillo: «Scelgo la 2. Al centro del sigillo vorrei un simbolo come quello allegato [due maiuscole romane
+     piene con sopra le stesse lettere in calligrafia]… solo le lettere così come sono (stesso stile, cambiano le lettere)… "nude" e senza sfondo bianco».
+     COM'È FATTO: «Cantina Rava» sull'arco alto, luogo e data sull'arco basso (dritti), due rombi alle ore 3 e 9, fra due cerchi concentrici che si tracciano da
+     soli; al centro il monogramma C R. Tutto in un quadrato di 400 con un centro solo: cerchi di raggio 187 e 127, linee di base delle scritte a 145 e 166.
+     Quattro copie uguali una sull'altra: cenere, brace rossa, brace calda, alone; scorrendo si raffredda (calda → rossa → cenere → niente), le opacità le mette
+     il JS (--calda, --rossa, --cenere). Si animano solo opacità e tratto dei cerchi. Caratteri liberi (SIL OFL) in caratteri/, con le licenze. */
+  @font-face { font-family: 'Cinzel'; src: url('caratteri/Cinzel.ttf') format('truetype'); font-weight: 400 900; font-display: block; }
+  .brace { position: absolute; left: 0; right: 0; top: 13.5%; margin: 0; display: grid; justify-items: center; pointer-events: none; }
+  .brace .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .anello { display: grid; width: min(78vw, 43.9vh); width: min(78vw, 43.9svh); aspect-ratio: 1; }
+  .strato { grid-area: 1 / 1; display: block; }
+  .strato.cenere { color: #7a726b; opacity: var(--cenere, 0); }
+  .strato.rossa { color: #a3321a; opacity: var(--rossa, 1); filter: drop-shadow(0 0 3px rgba(170, 44, 12, .7)) drop-shadow(0 0 9px rgba(120, 20, 0, .5)); }
+  .strato.calda { color: #ffd593; opacity: var(--calda, 1); filter: drop-shadow(0 0 1.5px #ffb24a) drop-shadow(0 0 6px #ff7a1f) drop-shadow(0 0 16px rgba(255, 72, 10, .6)); }
+  .strato.alone { color: rgba(255, 96, 24, .5); opacity: var(--calda, 1); filter: blur(12px); }
+  .anello svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .anello text { font-family: 'Cinzel', Georgia, serif; font-weight: 500; fill: currentColor; }
+  .anello circle { fill: none; stroke: currentColor; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .anello .rombo { fill: currentColor; }
+  /* il monogramma: le due maiuscole romane piene e nette, di un arancio più profondo; la calligrafia sopra è la più accesa (nel disegno di Franco i due toni sono distinti) */
+  .anello .monogramma path { fill: currentColor; }
+  .strato.calda .m-romana { fill: #d9501a; }
+  .strato.alone .m-romana { fill-opacity: .15; }
+  .strato.alone .m-penna { fill-opacity: .45; }
+  .strato.cenere .m-romana { fill-opacity: .55; }
+  /* l'accensione (parte quando i caratteri ci sono: classe «via»): i cerchi si tracciano, poi le scritte, poi il monogramma */
+  .anello .scritte, .anello .monogramma { opacity: 0; }
+  .brace.via .anello circle { animation: traccia 1.6s ease-in-out forwards; }
+  .brace.via .anello circle + circle { animation-delay: .3s; }
+  .brace.via .anello .scritte { animation: accendi 1.3s .8s ease-out forwards; }
+  .brace.via .anello .monogramma { animation: accendi 1.6s 1.5s ease-out forwards; }
+  .anello .strato.cenere circle { stroke-dashoffset: 0; animation: none; }
+  .anello .strato.cenere .scritte, .anello .strato.cenere .monogramma { opacity: 1; animation: none; }
+  .anello .strato.calda > svg { animation: respira 3.1s ease-in-out infinite alternate; }
+  .anello .strato.alone > svg { animation: tremola 5.3s ease-in-out infinite; }
+  @keyframes accendi { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes traccia { to { stroke-dashoffset: 0; } }
+  @keyframes respira { from { opacity: 1; } to { opacity: .76; } }
+  @keyframes tremola { 0%, 100% { opacity: .85; } 23% { opacity: 1; } 41% { opacity: .7; } 58% { opacity: .95; } 77% { opacity: .78; } }
+  @media (prefers-reduced-motion: reduce) { .brace .anello .scritte, .brace .anello .monogramma, .brace .anello svg { animation: none !important; opacity: 1 !important; }
+                                            .brace .anello circle { animation: none !important; stroke-dashoffset: 0 !important; } }
+</style>
+<link rel="stylesheet" href="../nicchie/stanza.css">
+<script>if (window.top === window.self) { var cfb = document.createElement('script'); cfb.defer = true; cfb.src = 'https://static.cloudflareinsights.com/beacon.min.js'; cfb.setAttribute('data-cf-beacon', '{"token": "7313bcfe5e044fdcbe135cdd73eac68a"}'); document.head.appendChild(cfb); }</script>
+</head>
+<body>
+<div class="lungo">
+  <div class="asta">
+    <nav class="segni" aria-label="Il quaderno">
+      <a class="segno vini" href="#quaderno">I vini</a>
+      <a class="segno visita" href="#visita">Visita<small>25 €</small></a>
+      <a class="segno lingua" href="?lingua=en" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+  <section class="scena">
+    <i class="coda" aria-hidden="true"></i>
+    <div class="incollato">
+      <div class="palco">
+        <video src="film.mp4" poster="film-poster.jpg" muted playsinline preload="auto"></video>
+        <div class="frasi"></div>
+        <h1 class="brace"><span class="sr">Cantina Ramellino. Cella Monte, dal 1893</span></h1>
+        <div class="scorri">Scorri</div>
+      </div>
+    </div>
+  </section>
+  <!-- la stanza delle nicchie: comincia sull'ultimo fotogramma del film (../nicchie/stanza.js; prove: ?ps=0.5, ?vai=0..5, ?t=ms) -->
+  <section class="st-scena dopo-film" id="stanza" aria-label="La stanza delle nicchie">
+    <div class="st-incollato">
+      <div class="st-palco">
+        <canvas class="sala"></canvas>
+        <div class="nicchie"></div>
+        <div class="scorri">Scorri</div>
+        <div class="invito" hidden></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="quaderno" id="quaderno" aria-label="Il quaderno della cantina">
+  <div class="foglio">
+    <p class="intesta">Il quaderno della cantina</p>
+    <p class="sottotitolo">Cantina Ramellino · Cella Monte</p>
+    <div class="colonne"><span>Annata</span><span>Chi</span><span>&nbsp;</span></div>
+    <div class="riga-q storica"><span class="an">1893</span><span><span class="chi">Ramellino Giovanni</span><span class="nome">Barbera</span></span><span class="prezzo">non in vendita</span></div>
+    <div class="riga-q storica"><span class="an">1961</span><span><span class="chi">Ramellino Tullio</span><span class="nome">Barbera</span></span><span class="prezzo">non in vendita</span></div>
+    <div class="stacco" aria-hidden="true"></div>
+    <div class="vini-q"></div>
+    <form class="tua" id="visita">
+      <div class="prima"><span class="an">oggi</span><span class="offerta">La visita all'infernot: un'ora e mezza nella collina, tre vini nel bicchiere. <b>25 € a persona.</b></span></div>
+      <div class="campi">
+        <!-- campi e pulsante spenti finché quaderno.js non ha registrato il suo invio: senza script il modulo non parte e non scrive nome e recapito nell'indirizzo (29/11) -->
+        <label for="nome">Il tuo nome</label><input id="nome" name="nome" autocomplete="name" required disabled data-errore="err-nome">
+        <p class="errore" id="err-nome" hidden></p>
+        <label for="recapito">Telefono o email</label><input id="recapito" name="recapito" autocomplete="email" required disabled data-errore="err-recapito">
+        <p class="errore" id="err-recapito" hidden></p>
+        <div class="due">
+          <div><label for="giorno">Quando</label><input id="giorno" name="giorno" type="date" required disabled data-errore="err-giorno"></div>
+          <div><label for="quanti">Quanti</label><input id="quanti" name="quanti" type="number" min="1" max="8" step="1" value="2" inputmode="numeric" required disabled data-errore="err-quanti"></div>
+          <p class="errore" id="err-giorno" hidden></p>
+          <p class="errore" id="err-quanti" hidden></p>
+        </div>
+        <button class="scrivi" type="submit" disabled>Prenota la visita<small>si scrive nel quaderno</small></button>
+      </div>
+    </form>
+    <p class="piede">Spediamo in Italia e in Europa, da sei bottiglie; in Italia gratis da dodici.<br>Ristoranti e ordini grandi: <a href="mailto:cantina@cantinaramellino.example">cantina@cantinaramellino.example</a><br>Cella Monte, nel Monferrato degli infernot.</p>
+  </div>
+</section>
+
+<!-- il viaggio dentro una nicchia (sopra tutto), della stanza -->
+<div class="viaggio" hidden>
+  <div class="colonna" role="dialog" aria-modal="true" aria-label="La camera in fondo alla nicchia" tabindex="-1">
+    <video class="film" muted playsinline disablepictureinpicture disableremoteplayback preload="none" width="928" height="1664" aria-hidden="true" tabindex="-1"></video>
+    <video class="film corsa" muted playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video class="film visita-film" playsinline disablepictureinpicture disableremoteplayback preload="none" width="720" height="1288" aria-hidden="true" tabindex="-1"></video>
+    <video class="film bicchiere-film" muted playsinline disablepictureinpicture disableremoteplayback preload="none" width="716" height="1280" aria-hidden="true" tabindex="-1"></video>
+    <canvas class="tunnel"></canvas>
+    <p class="data-incisa" aria-hidden="true">1893</p>
+    <p class="data-dritta" aria-hidden="true"></p>
+    <p class="salta" aria-hidden="true"></p>
+    <button class="silenzio" type="button" hidden>Togli il suono</button>
+    <div class="scritta" aria-hidden="true"><p class="scritta-chi"></p><svg></svg></div>
+    <button class="torna" type="button">← Torna nella stanza</button>
+    <div class="carta" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="monogramma.js"></script>
+<script src="tempi-voce.js"></script>   <!-- i tempi della voce parola per parola (node strumenti/tempi-voce.js, Whisper; 2/12/2026): se manca, la discesa segue la tabella di mirino.js -->
+
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), INGLESE = Q.get('lingua') === 'en';
+  let P_FISSO = Q.has('p') ? +Q.get('p') : null;
+  // i momenti del film unito (secondi): li misura Codex in film.json; questi sono quelli presi dal foglio dei fotogrammi
+  const M = window.MOMENTI || { durata: 33.458, sole_fine: 7.5, porta_appare: 10.25, scala_fine: 22.75, bottiglia: 32.75 };   // da film.json (Codex, 23/11)
+  const scena = document.querySelector('.scena'), coda = scena.querySelector('.coda'), palco = scena.querySelector('.palco'), film = palco.querySelector('video'), frasi = palco.querySelector('.frasi'), scorri = palco.querySelector('.scorri');
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const liscio = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+  const tempoDi = p => { for (let i = 1; i < K.length; i++) if (p <= K[i][0]) { const [p0, t0] = K[i - 1], [p1, t1] = K[i]; return t0 + (t1 - t0) * (p - p0) / (p1 - p0); } return K[K.length - 1][1]; };
+  const progresso = () => { if (P_FISSO !== null) return clamp(P_FISSO); const r = scena.getBoundingClientRect(), corsa = r.height - innerHeight - coda.offsetHeight; return corsa > 0 ? clamp(-r.top / corsa) : 0; };
+  // en = la stessa storia in inglese (voce/testi-en.md: scritta da Claude e da Codex alla cieca e unita, 24/11; Franco: «Applica pure»), con ?lingua=en
+  // IL TESTO INTERO della storia approvata (progetti/vetrina/cantina/voce/testi.md, «LA STORIA INTERA, APPROVATA», 23/11 sera). Franco: «Non è completo il testo. Non è quello più lungo originale».
+  // Un paragrafo per stringa (si divide da solo in frasi, ogni frase va a capo); null = una riga vuota, la pausa prima del gesto finale di ogni parte.
+  const TESTI = [
+    { materiale: 0, inchiostro: '#f3ead9', testo: [   // 1 · Il livello: sulla collina, sotto il vino scuro che si fa trasparente
+      'Di quella bottiglia, finché visse mio padre, avevo visto solo il fondo. Nell’infernot l’aveva messa col collo in dentro, nella nicchia che aveva scavato lui nella pietra, dove ne stava una sola. Tu la chiamavi la bottiglia del nonno. Era l’ultimo Barbera del suo 1893, di prima della fillossera: la vigna gli morì nel novantotto, e io, che nacqui dopo, a quindici anni portavo casse piene dalle sette alle cinque nelle cantine degli altri.',
+      'Lo tirai fuori che lui era già morto. Lo portai su per la scala col collo in alto, fino alla finestra della cantina. Lo tenni in piedi contro la luce e aspettai che il vino si fermasse. Il vetro era scuro; in cima si vedeva il vuoto, chiaro. Il livello era appena sotto la spalla. Fin lì una bottiglia si può rabboccare. Ancora un dito e l’aria si sarebbe presa il vino di mio padre.',
+      'Tu, dalla scala, mi chiedesti se lo aprivamo.',
+      null, 'Aspettai un altro poco.' ],
+      en: ["While my father was alive, all I ever saw of that bottle was the bottom. He kept it in the infernot, the little cellar under our house, laid neck first in a niche he had cut in the soft stone himself, with room for one bottle. You called it Grandpa’s bottle. It was the last of his 1893 Barbera, from before phylloxera. His vines died in ninety-eight, and I was born after that, and at fifteen I carried full crates from seven to five in other men’s cellars.","I took it out after he died. I carried it up the stairs, neck up, to the cellar window. I held it upright against the light and waited for the wine to settle. The glass was dark. Light showed through the empty space at the top. The wine came to just below the shoulder. At that level a bottle can still be topped up. One finger lower and the air would have taken my father’s wine.","From the stairs you asked if we were going to open it.",null,"I waited a little longer."] },
+    { materiale: 1, inchiostro: '#f3ead9', testo: [   // 2 · Il rabbocco: alla porta e nella discesa, sotto il vetro verde che si fa trasparente
+      'Per rabboccarlo c’era solo il mio vino. Mio padre l’aveva assaggiato una volta sola e l’aveva sputato nel secchio. «Radici americane», disse. Lui le sue viti le aveva viste morire nel novantotto. Io la sua collina l’avevo ripiantata a Barbera, innestando pianta per pianta sulle radici americane. Per me quello era Barbera, e non ne avevo conosciuto altro.',
+      'Una notte del sessantuno, che tu dormivi, scesi con una bottiglia del mio Barbera di quell’anno. Dal 1893 ne versai un dito e lo bevvi in piedi. Poi riempii fino al collo e misi un tappo nuovo con la macchinetta. La domenica, al banco della bocciofila, lo raccontai a Pinin. Lui alzò il bicchiere al vecchio.',
+      null, 'Bevvi anch’io.' ],
+      en: ["All I had to top it up with was my own wine. My father had tasted it just once and spat it into the bucket. “American roots,” he said. He had watched his own vines die in ninety-eight. I had replanted his hill with Barbera, grafting each vine onto American rootstock. To me that was Barbera, and I had never known any other.","One night in sixty-one, while you were asleep, I went down with a bottle of my Barbera from that year. From the 1893 I poured off a finger and drank it standing up. Then I filled it to the neck with mine and pressed in a new cork with the hand corker. On Sunday, at the bar of the village bocce club, I told Pinin. He raised his glass to the old man.",null,"I drank too."] },
+    { materiale: 2, inchiostro: '#f3ead9', testo: [   // 3 · La nicchia: nella stanza fino alla bottiglia, dentro la polvere cinerea che cade
+      'A te non lo dissi. Nel quaderno della cantina, che tenevi tu, alla riga del 1893 c’era il nome di mio padre. Il suo vino l’avevo salvato; il suo nome non lo toccavo. Ma accanto a lui un posto mio lo volevo.',
+      'Quell’inverno scavai. Di giorno lavoravo, la sera scendevo nell’infernot con il piccone e lo scalpello, e accanto alla nicchia di mio padre cominciai la mia. La pietra da cantoni era chiara e si lasciava lavorare; veniva via a scaglie, e la polvere mi restava nelle ciglia.',
+      'Finii a febbraio. Presi una bottiglia del mio sessantuno, lo stesso vino con cui avevo rabboccato il suo, e la girai nel buco finché non entrò tutta, col collo in dentro.',
+      'Poi mi tirai indietro, nella luce della lampadina, e li vidi: due fondi nella pietra, uno accanto all’altro, il suo, che avevo guardato da ragazzo e da uomo per quarant’anni, e il mio, ancora bianco di polvere, come due occhi aperti dentro la collina.',
+      'La mattina te lo feci vedere. Andasti a prendere il quaderno.',
+      null, 'Sotto «Ramellino Giovanni, 1893» scrivesti «Ramellino Tullio, 1961».' ],
+      en: ["I didn’t tell you. In the cellar book, which you kept, the line for 1893 had my father’s name on it. His wine I had saved; his name I left alone. But I wanted a place of my own beside him.","That winter I dug. I worked by day, and in the evenings I went down into the infernot with the pick and the chisel, and next to my father’s niche I began mine. The soft stone of these hills was pale and easy to work; it came away in flakes, and the dust stayed in my eyelashes.","I finished in February. I took a bottle of my sixty-one, the same wine I had used to top up his, and turned it in the hole until it went all the way in, neck first.","Then I stepped back into the light of the bulb and saw them: two bottle bottoms in the stone, side by side, his, which I had looked at as a boy and as a man for forty years, and mine, still white with dust, like two open eyes inside the hill.","In the morning I showed you. You went to get the book.",null,"Under “Ramellino Giovanni, 1893” you wrote “Ramellino Tullio, 1961”."] }
+  ];
+  // LA REGIA si calcola dal numero vero di righe (cambia con la misura dello schermo): ogni riga ha PASSO vh di scorrimento, il tempo di leggerla; la scena si allunga quanto serve.
+  // Per ogni parte: entra (null = c'è dal primo fotogramma), le righe salgono, esce. K = i tempi del film per ogni punto della pagina.
+  // LE SCRITTE SPALMATE (1/12/2026; Franco, 30/11: «Le scritte le metterei più spalmate lungo il filmato così l'immagine va meno a scatti e non c'è quell'intervallo
+  // lungo senza voce»; la proposta «Va bene, proviamo»). Prima il film stava quasi fermo mentre si leggeva (7,5 s di film per una parte di un minuto) e correva fra una
+  // parte e l'altra, in 250 vh senza parole (110 di collina vuota). Ora fra le parti ci sono 70 vh (le ultime righe restano, svaniscono, arriva la parte nuova) e il
+  // film va quasi alla stessa velocità per tutto il racconto: la parte 2 comincia con la porta già in vista in fondo alla strada (F_PARTE2), la parte 3 a metà della
+  // scala (F_PARTE3: dentro c'è ancora «un pezzo di discesa», poi la stanza fino alla bottiglia); nei 70 vh fra le parti il film fa F_PAUSA, il passo della lettura.
+  const PASSO = 24, F_PARTE2 = 11.0, F_PARTE3 = 21.0, F_PAUSA = 0.35;
+  let REGIA = [], K = [[0, 0], [1, M.durata - 0.05]];
+  function faiRegia(n) {
+    let x = 0; const at = v => (x += v);
+    const r1a = at(50), r1b = at(n[0] * PASSO), e1a = at(30), e1b = at(30);                    // 50 vh prima della prima riga (il sigillo si raffredda); le ultime righe restano 30 vh, poi svaniscono
+    const en2a = e1b, r2a = at(10), r2b = at(n[1] * PASSO), e2a = at(30), e2b = at(30);
+    const en3 = e2b, r3a = at(10), r3b = at(n[2] * PASSO), fine = at(50);                      // dopo l'ultima riga 50 vh: i due nomi nel quaderno restano sopra la bottiglia
+    const f = v => v / fine;
+    REGIA = [
+      { entra: null, righe: [f(r1a), f(r1b)], esce: [f(e1a), f(e1b)] },
+      { entra: [f(en2a), f(r2a)], righe: [f(r2a), f(r2b)], esce: [f(e2a), f(e2b)] },
+      { entra: [f(en3), f(r3a)], righe: [f(r3a), f(r3b)], esce: null }
+    ];
+    K = [[0, 0], [f(r1b), F_PARTE2 - F_PAUSA], [f(r2a), F_PARTE2], [f(r2b), F_PARTE3 - F_PAUSA], [f(r3a), F_PARTE3], [f(r3b), M.bottiglia], [1, M.durata - 0.05]];
+    scena.style.height = 'calc(' + (fine + 100) + (CSS.supports('height', '1svh') ? 'svh' : 'vh') + ' + var(--coda))';   // più la coda: il film resta fermo sull'ultimo fotogramma mentre sale la stanza
+    // il quadrante cambia colore piano (Franco: «che dura più a lungo»): da due righe prima della fine di una parte a quattro righe dentro la seguente
+    QR = [
+      { entra: null, esce: [f(r1b - 2 * PASSO), f(e1b)] },
+      { entra: [f(en2a), f(r2a + 4 * PASSO)], esce: [f(r2b - 2 * PASSO), f(e2b)] },
+      { entra: [f(en3), f(r3a + 4 * PASSO)], esce: null }
+    ];
+    window.REGIA_CALCOLATA = { righe: n, vh: fine + 100, REGIA, K, QR };
+  }
+  // IL QUADRANTE (29/11 sera; parole di Franco nello stile, «IL QUADRANTE»): lo stesso rosso del vino, lo stesso verde della bottiglia, lo stesso bianco
+  // della polvere, ma trasparenti, fermi e senza materia. Fra tre proposte (tre quadranti separati; tre più grandi con la curva della volta: «la 2 no»;
+  // uno solo che cambia colore) Franco ha scelto la 3: «Vai con la 3». Un quadrante solo, che resta per tutto il racconto e cambia colore piano.
+  const QCOL = ['rgb(97 8 22 / .42)', 'rgb(15 46 22 / .45)', 'rgb(235 230 219 / .28)'];
+  let QR = [], ombra = null, quadPrima = '';
+  const quad = document.createElement('div'); quad.className = 'quarto-cerchio'; frasi.before(quad);
+  // il cerchio ha il centro sull'angolo in alto a destra: l'arco parte all'8% del bordo alto (non proprio dall'angolo) e arriva sul bordo destro a metà schermo circa
+  function misuraQuadrante() {
+    palco.style.setProperty('--qx', W.toFixed(1) + 'px'); palco.style.setProperty('--qy', '0px');
+    palco.style.setProperty('--qr', (W * 0.92).toFixed(1) + 'px'); palco.style.setProperty('--qs', '2px');
+    quad.style.opacity = 1;
+  }
+  // dal rosso al verde fra la prima e la seconda parte, dal verde al bianco fra la seconda e la terza (il colore lo mescola il browser, in oklab)
+  function disegnaQuadrante(p) {
+    const m1 = liscio(QR[0].esce[0], QR[1].entra[1], p), m2 = liscio(QR[1].esce[0], QR[2].entra[1], p);
+    const colore = m2 > 0 ? 'color-mix(in oklab, ' + QCOL[2] + ' ' + (m2 * 100).toFixed(1) + '%, ' + QCOL[1] + ')' : m1 > 0 ? 'color-mix(in oklab, ' + QCOL[1] + ' ' + (m1 * 100).toFixed(1) + '%, ' + QCOL[0] + ')' : QCOL[0];
+    if (colore !== quadPrima) { quad.style.setProperty('--qc', colore); quadPrima = colore; }
+  }
+  const rampa = (r, p) => r ? liscio(r[0], r[1], p) : 1;
+
+  // le righe: ogni frase va a capo alla misura del palco; tutte le righe di una parte salgono una alla volta
+  let W = 0, H = 0, FS = 20, LH = 30, parti = [];
+  const misuraTesto = document.createElement('canvas').getContext('2d');
+  function costruisci() {
+    const r = palco.getBoundingClientRect(); W = r.width; H = r.height;
+    FS = Math.round(Math.max(17, Math.min(26, W * 0.058))); LH = Math.round(FS * 1.55);
+    misuraTesto.font = FS + 'px Georgia, "Times New Roman", serif';
+    const max = W * 0.84;
+    frasi.textContent = '';
+    ombra = document.createElement('div'); ombra.className = 'ombra-righe'; frasi.appendChild(ombra); misuraQuadrante(); quadPrima = '';
+    // a capo bilanciato: righe di lunghezza simile, niente parola sola sull'ultima riga
+    const aCapo = (f, larg) => { const out = []; let riga = ''; f.split(' ').forEach(p => { const prova = riga ? riga + ' ' + p : p; if (misuraTesto.measureText(prova).width > larg && riga) { out.push(riga); riga = p; } else riga = prova; }); if (riga) out.push(riga); return out; };
+    const bilanciato = f => { const base = aCapo(f, max); let lo = max * 0.45, hi = max, best = base; for (let i = 0; i < 14; i++) { const mid = (lo + hi) / 2, r = aCapo(f, mid); if (r.length <= base.length) { best = r; hi = mid; } else lo = mid; } return best; };
+    // una frase finisce dove dopo il segno (. ! ? » ; ”) e lo spazio comincia una maiuscola o una virgoletta aperta. Il segno lo tiene il gruppo e torna in coda alla frase
+    // (29/11: prima era un lookbehind, che Safari fino a iOS 16.3 rifiuta e salta lo script intero; le righe prodotte sono le stesse, provate in italiano e in inglese)
+    const dividi = par => { const pz = par.split(/([.!?»;”])\s+(?=[«“A-ZÀ-Ý])/), out = []; for (let i = 0; i < pz.length; i += 2) out.push(pz[i] + (i + 1 < pz.length ? pz[i + 1] : '')); return out; };
+    parti = TESTI.map(T => {
+      const righe = [];
+      (INGLESE && T.en ? T.en : T.testo).flatMap(par => par === null ? [null] : dividi(par)).forEach(f => righe.push(...(f === null ? [''] : bilanciato(f))));
+      return { T, righe: righe.map(testo => { const el = document.createElement('div'); el.className = 'riga'; el.textContent = testo; el.style.fontSize = FS + 'px'; el.style.color = T.inchiostro; el.style.opacity = 0; frasi.appendChild(el); return { testo, el }; }) };
+    });
+    faiRegia(parti.map(pt => pt.righe.length));
+    calcolaAncore();
+    pPrima = -1;   // le righe nuove vanno rimesse al loro posto al prossimo fotogramma
+  }
+  // I TEMPI DELLA VOCE (2/12/2026; Franco: «proviamo Whisper per sincronizzare meglio la voce con alcuni punti del testo che appaiono troppo tardi o troppo
+  // presto (poca roba, non è così per tutto il testo che per lo più va bene)»). tempi-voce.js (lo scrive node strumenti/tempi-voce.js con Whisper) dà il
+  // secondo di ogni parola della voce di Tullio. Qui ogni riga dello schermo (vanno a capo secondo la misura) prende il secondo della sua prima parola e il
+  // punto della pagina in cui arriva al posto di lettura: mirino.js (curva) ne fa la discesa, così ogni riga arriva quando Tullio comincia a dirla.
+  // Il film, dentro ogni parte, va a velocità costante nel tempo della voce (K prende un punto per riga). Se i tempi mancano, non sono di questa lingua
+  // o le parole non tornano (testo cambiato senza rilanciare lo strumento), niente àncore: vale la tabella di mirino.js come prima. ?sincro=0 = come prima.
+  const parole = s => s ? s.split(' ').filter(Boolean).length : 0;
+  function calcolaAncore() {
+    const TV = Q.get('sincro') === '0' ? null : (window.TEMPI_VOCE || {})[INGLESE ? 'en' : 'it'];
+    const conti = parti.map(pt => pt.righe.reduce((s, rg) => s + parole(rg.testo), 0));
+    if (!TV || TV.length !== parti.length || TV.some((T, i) => T.length !== conti[i])) { window.REGIA_CALCOLATA.ancore = null; return; }
+    const extra = [];
+    window.REGIA_CALCOLATA.ancore = parti.map((pt, i) => {
+      const R = REGIA[i], n = pt.righe.length, righe = []; let w = 0;
+      pt.righe.forEach((rg, j) => { const c = parole(rg.testo); if (c) righe.push({ t: TV[i][w][1], p: R.righe[0] + (j + 1) / n * (R.righe[1] - R.righe[0]) }); w += c; });
+      const a = righe[0], b = righe[righe.length - 1], fa = tempoDi(a.p), fb = tempoDi(b.p);
+      if (b.t > a.t) righe.slice(1, -1).forEach(r => extra.push([r.p, fa + (fb - fa) * (r.t - a.t) / (b.t - a.t)]));
+      return { t0: TV[i][0][1], tfine: TV[i][TV[i].length - 1][2], righe };
+    });
+    K = K.concat(extra).sort((x, y) => x[0] - y[0]);
+    window.REGIA_CALCOLATA.K = K;
+  }
+
+  // il film segue lo scorrimento: si imposta il tempo, e se il telefono sta ancora cercando il fotogramma si aspetta che finisca
+  let voluto = 0, cercando = false;
+  // si cerca il fotogramma nuovo appena il tempo voluto ne passa mezzo (prima: ogni 1/60 di secondo, che con i fotogrammi calcolati in mezzo ne salterebbe).
+  // ?filmprova=<indirizzo>&fps=N: un film di prova al posto di film.mp4 (1/12/2026: quello con i fotogrammi calcolati dal computer, da far giudicare a Franco prima
+  // di metterlo qui; non «?film», che è già della stanza: Codex). Il tempo voluto non va mai oltre l'ultimo fotogramma del file: chiedere di più faceva cercare all'infinito.
+  // film.mp4 dal 1/12/2026 è a 144 fotogrammi al secondo (i 24 di prima più cinque calcolati fra uno e l'altro; Franco: «Va meglio, non è perfetto ma va meglio»)
+  const fpsQ = +Q.get('fps'), FPS_FILM = Number.isFinite(fpsQ) && fpsQ > 0 ? fpsQ : 144, FOTOGRAMMA = 1 / FPS_FILM;
+  if (Q.get('filmprova')) film.src = Q.get('filmprova');
+  const vai = () => {
+    if (cercando || !(film.readyState >= 1)) return;
+    const t = Math.min(voluto, film.duration > 0 ? film.duration - FOTOGRAMMA / 2 : voluto);
+    if (Math.abs(film.currentTime - t) < FOTOGRAMMA / 2) return; cercando = true; film.currentTime = t;
+  };
+  film.addEventListener('seeked', () => { cercando = false; if (!corre) vai(); });
+  // IL FILM CHE VA DA SOLO NELLA DISCESA DEL MIRINO (1/12/2026; Franco: «Non so se si può rendere lo scorrere meno a scatti… Tu che dici?»).
+  // Sfogliato (currentTime + seeked) il telefono ricostruisce a ogni passo fino a 23 fotogrammi dal completo prima: aggiornamenti irregolari, a scatti.
+  // Mentre la pagina scende da sola il film invece VA (play) alla velocità con cui la discesa lo fa avanzare (circa 0,17: 24 fotogrammi diversi al secondo
+  // dal file a 144), e si corregge piano per restare con la voce e le righe: indietro più di 0,25 s di film → una ricerca sola; avanti più di 0,12 s → aspetta
+  // fermo (mai un salto all'indietro); in mezzo la velocità cambia al massimo del 20%. Con rotella, dito e barra resta lo sfoglio di prima.
+  // ?filmcorre=0 = sempre sfogliato, come prima (per il confronto). FRASI.corsaFilm() dice velocità, scarto e quante ricerche.
+  const CORRE_OK = Q.get('filmcorre') !== '0';
+  let corre = false, velStimata = 0, tPrima = 0, volutoPrima = 0, ricerche = 0, scartoUltimo = 0, tParte = 0;
+  const smetti = () => { if (!corre) return; corre = false; if (!film.paused) film.pause(); film.playbackRate = 1; vai(); };
+  addEventListener('mirino:parte', () => { if (!CORRE_OK) return; corre = true; velStimata = 0; tPrima = 0; ricerche = 0; tParte = performance.now(); });
+  addEventListener('mirino:ferma', smetti);
+  addEventListener('mirino:arriva', smetti);
+  function segui(ora) {
+    // la velocità della discesa in secondi di film per secondo vero, mediata su mezzo secondo (la voce aggiorna il suo tempo a piccoli salti)
+    const dt = (ora - tPrima) / 1000;
+    // nel primo mezzo secondo della discesa la media è su 0,1 s, così il film attacca subito alla velocità giusta (Franco, 1/12: «vorrei che attaccasse subito»)
+    if (tPrima && dt > 0 && dt < 0.25) velStimata += ((voluto - volutoPrima) / dt - velStimata) * Math.min(1, dt / (ora - tParte < 500 ? 0.1 : 0.5));
+    tPrima = ora; volutoPrima = voluto;
+    if (cercando || !(film.readyState >= 2)) return;
+    const fine = film.duration > 0 ? film.duration - FOTOGRAMMA / 2 : Infinity, scarto = voluto - film.currentTime; scartoUltimo = scarto;
+    // fermo (la pagina aspetta la voce), in fondo al film o troppo avanti: il film si ferma e aspetta; troppo indietro: una ricerca sola, poi riparte
+    if (velStimata < 0.02 || voluto >= fine || scarto < -0.12) { if (!film.paused) film.pause(); if (velStimata < 0.02 && scarto > FOTOGRAMMA) vai(); return; }
+    if (scarto > 0.25) { if (!film.paused) film.pause(); ricerche++; vai(); return; }
+    const r = clamp(velStimata * (1 + clamp(scarto / 0.25, -1, 1) * 0.2), 0.0625, 4);
+    if (Math.abs(film.playbackRate - r) > r * 0.03) film.playbackRate = r;
+    if (film.paused) { const pr = film.play(); if (pr && pr.catch) pr.catch(() => { corre = false; vai(); }); }   // se il telefono non lo lascia andare, si torna a sfogliare
+  }
+  film.addEventListener('loadedmetadata', vai);
+  // se il film non arriva (rete che salta) si riprova una volta dopo un attimo, invece di lasciare il poster per tutto il racconto (29/11)
+  let riprovato = false;
+  film.addEventListener('error', () => { cercando = false; if (riprovato) return; riprovato = true; setTimeout(() => film.load(), 1500); });
+  const sblocca = () => { const pr = film.play(); if (pr && pr.then) pr.then(() => film.pause()).catch(() => {}); removeEventListener('touchstart', sblocca); };
+  addEventListener('touchstart', sblocca, { passive: true });
+
+  // IL SIGILLO DI BRACE: quattro copie uguali dello stesso disegno (cenere, rossa, calda, alone), una sull'altra.
+  const brace = palco.querySelector('.brace');
+  const SOTTO = INGLESE ? 'CELLA MONTE · SINCE 1893' : 'CELLA MONTE · DAL 1893';
+  if (INGLESE) brace.querySelector('.sr').textContent = 'Cantina Ramellino. Cella Monte, since 1893';
+  // IL MONOGRAMMA (Franco: «solo le lettere così come sono (stesso stile, cambiano le lettere)»; scelta la calligrafia A; poi: «è scentrata vedi?»): C R romane
+  // piene e, sopra, C R in calligrafia. Sono CONTORNI, non testo: li fa strumenti/contorni-lettere.js, che misura il disegno vero e ne mette il centro
+  // esattamente sul centro del cerchio (200, 200). Romane: Cinzel Bold a 90, --spazio=3; calligrafia: Pinyon Script a 141, --ancore=90 (all'80%, Franco: «Lo puoi fare solo più piccolo?») (caratteri liberi, SIL OFL).
+  // Per cambiare le lettere si rilanciano i due comandi e si incollano i due «d» qui sotto. BRACE.scarto() dice di quanto il disegno dista dal centro.
+  const M_ROMANA = window.MONOGRAMMA.romana;   // i tracciati stanno in monogramma.js (li usa anche il vetro)
+  const M_PENNA = window.MONOGRAMMA.penna;
+  const monogramma = '<g class="monogramma"><path class="m-romana" d="' + M_ROMANA + '"/><path class="m-penna" d="' + M_PENNA + '"/></g>';
+  const sigillo = k => '<svg viewBox="0 0 400 400"><defs><path id="arco-su-' + k + '" d="M55 200 A145 145 0 0 1 345 200"/><path id="arco-giu-' + k + '" d="M34 200 A166 166 0 0 0 366 200"/></defs>'
+    + '<g transform="rotate(-90 200 200)"><circle cx="200" cy="200" r="187" pathLength="1" stroke-width="1.5"/><circle cx="200" cy="200" r="127" pathLength="1" stroke-width="1.1"/></g>'
+    // le scritte sugli archi: la spaziatura aggiunge uno spazio anche dopo l'ultima lettera, che sposterebbe il disegno di mezza spaziatura; il punto di mezzo
+    // dell'arco (227,77 su 455,53; 260,75 su 521,5) è corretto di quella metà (2,25 e 2,75). Il nome a 27 con spaziatura 4,5: «CANTINA RAMELLINO» è più lungo di «CANTINA RAVA» (29/11, il cognome cambiato perché una cantina Rava esiste davvero a Cella Monte; Franco ha scelto questa misura fra due: «Si, la 1 è meglio»), così l'inchiostro sta esattamente a cavallo dell'asse
+    + '<g class="scritte"><text font-size="27" letter-spacing="4.5" text-anchor="middle"><textPath href="#arco-su-' + k + '" startOffset="230.02">CANTINA RAMELLINO</textPath></text>'
+    + '<text font-size="20.5" letter-spacing="5.5" text-anchor="middle"><textPath href="#arco-giu-' + k + '" startOffset="263.5">' + SOTTO + '</textPath></text>'
+    + '<rect class="rombo" x="-4.2" y="-4.2" width="8.4" height="8.4" transform="translate(43 200) rotate(45)"/><rect class="rombo" x="-4.2" y="-4.2" width="8.4" height="8.4" transform="translate(357 200) rotate(45)"/></g>'
+    + monogramma + '</svg>';
+  brace.insertAdjacentHTML('beforeend', '<span class="anello" aria-hidden="true">' + ['cenere', 'rossa', 'calda', 'alone'].map((s, k) => '<span class="strato ' + s + '">' + sigillo(k) + '</span>').join('') + '</span>');
+  // si accende quando i caratteri ci sono (al più tardi dopo un secondo e mezzo)
+  const accendi = () => brace.classList.add('via');
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(accendi); setTimeout(accendi, 1500);
+  window.BRACE = { raffreddata: 0, scarto: () => { const out = {}; for (const [nome, sel] of [['romane', '.m-romana'], ['calligrafia', '.m-penna'], ['insieme', '.monogramma']]) {
+    const b = brace.querySelector('.strato.cenere ' + sel).getBBox(); out[nome] = [+(b.x + b.width / 2 - 200).toFixed(2), +(b.y + b.height / 2 - 200).toFixed(2)]; } return out; } };
+  // Il monogramma inciso nel vetro verde (29/11 pomeriggio, «La 2 è meglio secondo me») se n'è andato la sera con il vetro, sostituito dal quadrante.
+  // ?da=vetro: la pagina si apre un attimo prima della seconda parte, quella verde (per le prove a confronto)
+  if (Q.get('da') === 'vetro') addEventListener('load', () => setTimeout(() => { const R = REGIA[1]; if (!R) return; const r = scena.getBoundingClientRect(), corsa = r.height - innerHeight - coda.offsetHeight; scrollTo(0, scrollY + r.top + Math.max(0, R.entra[0] - 0.004) * corsa); }, 300));
+
+  // il raffreddamento: calda, rossa, cenere, niente, mentre il vino schiarisce; finito prima che le righe della storia salgano fin lì
+  let braceV = -1;
+  function raffredda(p) {
+    const fine = REGIA.length ? REGIA[0].righe[0] : 0.02,   // il centro del sigillo è dove si leggono le righe: spento quando la prima sale
+          c = +liscio(0, fine, p).toFixed(3);
+    if (c === braceV) return; braceV = c;
+    const l = (a, b) => liscio(a, b, c);
+    brace.style.setProperty('--calda', (1 - l(0, 0.45)).toFixed(3));
+    brace.style.setProperty('--rossa', (1 - l(0.5, 0.8)).toFixed(3));
+    brace.style.setProperty('--cenere', (l(0.42, 0.62) * (1 - l(0.8, 1))).toFixed(3));
+    brace.style.visibility = c >= 1 ? 'hidden' : '';
+    window.BRACE.raffreddata = c;
+  }
+
+  let ultimo = { parte: -1, righe: [] };
+  // il ciclo lavora solo quando serve (29/11, dai due giudici): con la scena lontana dallo schermo (quaderno aperto) non legge il layout e non tocca niente;
+  // nella scena riscrive righe, vetro e velo solo quando il progresso cambia o dopo una misura nuova (pPrima = -1). Il velo ha il suo ciclo (velo.js).
+  let inVista = true, pPrima = -1;
+  if ('IntersectionObserver' in window) new IntersectionObserver(v => { inVista = v[v.length - 1].isIntersecting; }, { rootMargin: '100% 0px' }).observe(scena);
+  function disegna(ora) {
+    requestAnimationFrame(disegna);
+    if (!inVista && P_FISSO === null) return;
+    const p = progresso();
+    if (p === pPrima) { if (corre) segui(ora); return; } pPrima = p;   // nella discesa il film si segue a ogni fotogramma, anche quando la pagina aspetta la voce
+    voluto = clamp(tempoDi(p), 0, M.durata - 0.05); if (corre) segui(ora); else vai();
+    scorri.style.opacity = p > 0.01 ? 0 : 1;
+    raffredda(p);
+    // quale velo: quello della parte in corso (fuori dalle parti, film pulito)
+    let attiva = -1, ombraOp = 0;
+    REGIA.forEach((R, i) => { const fine = R.esce ? R.esce[1] : 1.01, inizio = R.entra ? R.entra[0] : -1; if (p >= inizio && p < fine) attiva = i; });
+    const vis = [];
+    parti.forEach((pt, i) => {
+      const R = REGIA[i];
+      const presenza = i === attiva ? rampa(R.entra, p) * (R.esce ? 1 - liscio(R.esce[0], R.esce[1], p) : 1) : 0;
+      // il rullo: la riga nuova sale dal basso fino al posto di lettura, le due di prima salgono sopra di lei e poi spariscono;
+      // alla fine restano le ultime tre righe (nella terza parte: i due nomi nel quaderno, sopra la bottiglia)
+      const n = pt.righe.length, u = clamp((p - R.righe[0]) / (R.righe[1] - R.righe[0])), k = u * n - 1;
+      const yLettura = H * (pt.T.materiale === 0 ? 0.34 : 0.33);
+      // la fascia d'ombra dietro le righe: c'è da quando sale la prima riga, dietro le tre che si leggono e quella che arriva
+      if (ombra && i === attiva) { ombraOp = presenza * clamp(k + 1); ombra.style.top = (yLettura - 3.3 * LH).toFixed(1) + 'px'; ombra.style.height = (4.6 * LH).toFixed(1) + 'px'; }
+      pt.righe.forEach((rg, j) => {
+        const off = j - k;
+        let op = off > 1 ? 0 : off > 0 ? 1 - off : off >= -2 ? 1 : off >= -3 ? off + 3 : 0;
+        op *= presenza;
+        rg.el.style.opacity = op.toFixed(3);
+        rg.el.style.transform = 'translateY(' + (yLettura + off * LH - FS * 0.5).toFixed(1) + 'px)';
+        if (op > 0.05) vis.push({ testo: rg.testo, opacita: +op.toFixed(2), y: Math.round(yLettura + off * LH) });
+      });
+    });
+    disegnaQuadrante(p); ombra.style.opacity = (attiva < 0 ? 0 : ombraOp).toFixed(3);
+    ultimo = { p: +p.toFixed(3), parte: attiva + 1, tempo: +voluto.toFixed(2), righe: vis };
+  }
+  costruisci();
+  if (Q.get('testo') === '0') frasi.style.visibility = 'hidden';   // solo per misurare il fondo dietro le righe
+  requestAnimationFrame(disegna);
+  addEventListener('message', e => { const d = e.data; if (d && typeof d.p === 'number') P_FISSO = d.p; });
+  let tr = 0; new ResizeObserver(() => { clearTimeout(tr); tr = setTimeout(costruisci, 150); }).observe(palco);
+  window.FRASI = { stato: () => ultimo, metti: p => { P_FISSO = p; }, filmPronto: () => film.readyState, tempoFilm: () => film.currentTime,
+                  corsaFilm: () => ({ corre, va: !film.paused, velocita: +film.playbackRate.toFixed(3), stimata: +velStimata.toFixed(3), scarto: +scartoUltimo.toFixed(3), ricerche }) };
+})();
+</script>
+<script src="quaderno.js"></script>
+<script src="../nicchie/stanza.js"></script>
+<script src="../nicchie/mirino.js"></script>   <!-- il mirino (30/11, idea di Franco): un clic e la pagina scende da sola fino alle nicchie; nelle stanze fino alla scheda -->
+</body>
+</html>

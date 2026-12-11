@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La cantina — le nicchie (schizzo)</title>
+<!--
+  Schizzo del 24/11/2026. L'idea è di Franco; le sue parole, alla lettera, da spuntare sugli scatti:
+   1. «Le nicchie sotterranee, dopo l'ultima scena e una fase di transizione tipo fade out o altro potrebbero riaffiorare gradualmente nella camera sotterranea,
+      anche se, come dire, in penombra o altro.»
+   2. «La camera fa un giro su se stessa e poi alcune nicchie sono attivabili con un click.»
+   3. «dopo che si è cliccato pensavo che si scorre dentro la nicchia che si ingrandisce, attraversando un tunnel (velocemente).»
+   4. «In fondo al tunnel c'è una camera. Ogni volta cambia, diciamo.»
+  Lettura di Claude, accettata da Franco («A me va bene provare così»): la stanza è il menu del sito. Sei nicchie segnate col gesso, come nelle cantine vere:
+  i quattro vini di Nives (l'annata), la visita, il 1893. In fondo a ogni tunnel una camera diversa, e lì si ordina. Il quaderno resta, per chi ha fretta.
+  Il paletto di Franco del 24/11: «Non altri movimenti se no sembra un fuoco d'artificio». Quindi la stanza gira una volta sola, con lo scorrimento; di veloce solo il tunnel.
+  SCHIZZO, NON IL SITO. IL GIRO (24/11): Midjourney e Kling deformavano le nicchie (Franco: «Kling inventa una fisica nuova»); dal giro di Kling 4.0
+  (cantina/filmati/04-giro-stanza-kling.mp4: la stanza A, poi B e C, poi di nuovo A) è ricavata UNA foto lunga della stanza intera, chiusa su se stessa (giro-pano.jpg, 3322 × 1672:
+  panoramica.js e pano-finale.js), e il giro lo fa il codice su quella foto: una foto non si deforma e segue la rotella. Le camere sono provvisorie.
+  Prove: ?p=0.5 ferma lo scorrimento a quel punto; ?vai=0..5 apre subito una nicchia; ?t=900 ferma il viaggio a quel tempo (ms); ?nicchie=1 disegna i contorni.
+  window.NICCHIE.stato() dice fase, giro (gradi), luce, nicchie accese.
+-->
+<link rel="stylesheet" href="stanza.css">
+<style>
+  html, body { margin: 0; background: #0b0806; color: #efe6d8; font-family: Georgia, 'Times New Roman', serif; }
+  .dopo { padding: 64px 24px 96px; text-align: center; font-size: 15px; line-height: 1.6; font-style: italic; color: rgba(239, 230, 216, .65); }
+</style>
+<script>if (window.top === window.self) { var cfb = document.createElement('script'); cfb.defer = true; cfb.src = 'https://static.cloudflareinsights.com/beacon.min.js'; cfb.setAttribute('data-cf-beacon', '{"token": "7313bcfe5e044fdcbe135cdd73eac68a"}'); document.head.appendChild(cfb); }</script>
+</head>
+<body>
+<section class="st-scena">
+  <div class="st-incollato">
+    <div class="st-palco">
+      <canvas class="sala"></canvas>
+      <div class="nicchie"></div>
+      <div class="scorri">Scorri</div>
+      <div class="invito" hidden></div>
+    </div>
+  </div>
+</section>
+<section class="dopo">Qui sotto, come adesso, il quaderno della cantina: l'elenco dei vini e la visita, per chi ha fretta.</section>
+
+<div class="viaggio" hidden>
+  <div class="colonna" role="dialog" aria-modal="true" aria-label="La camera in fondo alla nicchia" tabindex="-1">
+    <video class="film" muted playsinline disablepictureinpicture disableremoteplayback preload="none" width="928" height="1664" aria-hidden="true" tabindex="-1"></video>
+    <video class="film corsa" muted playsinline disablepictureinpicture disableremoteplayback preload="none" aria-hidden="true" tabindex="-1"></video>
+    <video class="film visita-film" playsinline disablepictureinpicture disableremoteplayback preload="none" width="720" height="1288" aria-hidden="true" tabindex="-1"></video>
+    <video class="film bicchiere-film" muted playsinline disablepictureinpicture disableremoteplayback preload="none" width="716" height="1280" aria-hidden="true" tabindex="-1"></video>
+    <canvas class="tunnel"></canvas>
+    <p class="data-incisa" aria-hidden="true">1893</p>
+    <p class="data-dritta" aria-hidden="true"></p>
+    <p class="salta" aria-hidden="true"></p>
+    <button class="silenzio" type="button" hidden>Togli il suono</button>
+    <div class="scritta" aria-hidden="true"><p class="scritta-chi"></p><svg></svg></div>
+    <button class="torna" type="button">← Torna nella stanza</button>
+    <div class="carta" aria-live="polite"></div>
+  </div>
+</div>
+
+<script src="stanza.js"></script>
+</body>
+</html>

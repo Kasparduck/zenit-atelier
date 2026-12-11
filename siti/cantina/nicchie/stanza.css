@@ -1,0 +1,174 @@
+/* LA STANZA DELLE NICCHIE: lo stile (separato da nicchie/index.html il 29/11/2026, per usarlo anche dopo il film in frasi-film/index.html).
+   I nomi st-scena, st-incollato, st-palco e apri-nicchia sono unici: nella pagina del film .scena, .palco e .nicchia ci sono già.
+   Le regole dello scontrino (ordina, passo, quante, compra, esito) valgono solo nel viaggio, perché il quaderno ha le sue. */
+.st-scena { position: relative; height: 770.6vh; height: 770.6svh; }   /* 29/11: finisce dove si accende l'ultima nicchia (FINE_ACCESE in stanza.js: 100 + 700 × 0,958); era 800 */
+.st-incollato { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: flex; justify-content: center; background: #0b0806; }
+.st-palco, .colonna { position: relative; height: 100%; width: 100%; max-width: calc(100vh * 9 / 16); max-width: calc(100svh * 9 / 16); overflow: hidden; background: #0b0806; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) { .st-palco, .colonna { max-width: none; } }   /* di traverso: la stanza a tutta larghezza, se no le nicchie sono troppo piccole per il dito */
+.st-palco canvas, .viaggio canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.st-palco .scorri, .invito { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; letter-spacing: .3em;
+                   text-transform: uppercase; color: rgba(244, 236, 222, .9); text-shadow: 0 1px 8px rgba(0, 0, 0, .7); pointer-events: none; }
+.st-palco .scorri { transition: none; }   /* 29/11: «Scorri» e «Tocca una nicchia…» stanno nello stesso posto: si danno il cambio di colpo, mai una sopra l'altra */
+.invito { letter-spacing: .12em; text-transform: none; font-style: italic; font-size: 14px; padding: 0 18px; text-wrap: balance; }   /* 28/11: con «(con voce)» va su due righe: margine e righe pari */
+/* le nicchie: il bersaglio è la nicchia intera con il suo gesso, non la scritta */
+.apri-nicchia { position: absolute; padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.apri-nicchia:focus-visible { outline: 1px dashed rgba(244, 236, 222, .7); outline-offset: 2px; }
+.apri-nicchia[disabled] { pointer-events: none; }
+/* le date INCISE nella pietra (27/11, Franco: «Anche le date in bianco non mi piacciono» → «preferisco siano incise nella pietra»): lettere più scure
+   della pietra, con l'ombra sul bordo alto del solco e la luce sul bordo basso; quando la nicchia si accende (--g da 0 a 1) il bordo basso prende luce */
+.gesso { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; pointer-events: none;
+         font: 600 15px/1 Georgia, 'Times New Roman', serif; letter-spacing: .16em; padding-left: .16em;
+         color: rgb(34 16 5 / .82);
+         text-shadow: 0 1px 0 rgb(255 196 128 / calc(.16 + .5 * var(--g, 0))), 0 -1px 0 rgb(0 0 0 / .55), 0 0 1px rgb(20 8 2 / .5); }
+.contorno { position: absolute; border: 1px solid #7fd; pointer-events: none; }
+/* il viaggio: sopra tutto, con la stessa colonna del palco */
+.viaggio { position: fixed; inset: 0; z-index: 10; display: flex; justify-content: center; background: #0b0806; overscroll-behavior: contain; touch-action: none; }
+.viaggio[hidden] { display: none; }
+.viaggio.via { opacity: 0; transition: opacity .35s; }
+/* il filmato della camera sta sotto la tela, che ne disegna i fotogrammi: così il browser lo considera visibile e non lo ferma */
+.film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.torna { position: absolute; z-index: 2; top: calc(12px + env(safe-area-inset-top)); left: 12px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(239, 230, 216, .35);
+         border-radius: 2px; background: rgba(11, 8, 6, .55); color: #efe6d8; font: 13px Georgia, 'Times New Roman', serif; letter-spacing: .12em; cursor: pointer;
+         opacity: 1; transition: opacity .5s; }
+/* 29/11 (Codex: nel tunnel «Torna» era invisibile e inerte): c'è dal primo istante del viaggio, compare in mezzo secondo (@starting-style; dove manca, subito) */
+@starting-style { .torna { opacity: 0; } }
+.carta { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 84px 20px calc(22px + env(safe-area-inset-bottom));
+         background: linear-gradient(to bottom, rgba(11, 8, 6, 0), rgba(11, 8, 6, .86) 32%, #0b0806 70%); opacity: 0; transition: opacity .6s; touch-action: pan-y;
+         max-height: calc(100% - 64px); overflow-y: auto; overscroll-behavior: contain; }
+.colonna:focus { outline: none; }
+.arrivata .torna, .arrivata .carta { opacity: 1; }
+/* 1/12/2026, Franco: «Abbassa adesso solo di 2 mm o 3 le scritte in basso che in cima toccano il fondo della bottiglia»: la scheda del 1893 scende di 10 px; la bottiglia resta (stanza.js, posaCamera) */
+@media not ((orientation: landscape) and (max-height: 500px) and (max-width: 899px)) { .bottiglia-sola .carta { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } }
+.carta .chi { margin: 0 0 6px; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(239, 230, 216, .7); }
+.carta h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.25; font-weight: normal; }
+.carta p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.carta .piccolo { font-size: 14px; font-style: italic; color: rgba(239, 230, 216, .78); }
+.viaggio .ordina { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.viaggio .passo { width: 44px; height: 44px; border: 1px solid rgba(239, 230, 216, .45); background: none; color: inherit; font: 20px/1 Georgia, serif; border-radius: 2px; cursor: pointer; }
+.viaggio .quante { min-width: 6.5em; text-align: center; font-style: italic; font-size: 15px; }
+.viaggio .compra { min-height: 48px; padding: 0 18px; flex: 1 1 auto; border: 0; border-radius: 2px; background: #efe6d8; color: #2a1d14; font: 15px Georgia, 'Times New Roman', serif; letter-spacing: .06em; cursor: pointer; }
+.viaggio .esito { margin: 10px 0 0; font-size: 14px; font-style: italic; color: rgba(239, 230, 216, .8); }
+/* LA CAMERA DI UN VINO (26/11, proposta a Franco e accolta: «Si, dai»): la scheda è un foglio che sale sulla foto. Appena si arriva, nella riga del quaderno
+   si scrive a mano «Ramellino Nives» (il gesto del film: nel 1961 lei scriveva il nome del padre; qui scrive il suo); la rotella, ovunque, fa salire la scheda
+   con la riga di Nives (scelta da Franco, metodo GARIMPO), i dati e «Ordina». La scrittura è il corsivo a tratto singolo EMS Allure (SIL OFL), lisciato. */
+.torna { z-index: 3; }
+.carta.lunga { top: 0; max-height: none; padding: 0; background: none; }
+.carta.lunga .vuoto { height: 52%; }
+.carta.lunga .dentro { padding: 84px 20px calc(26px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(11, 8, 6, 0), rgba(11, 8, 6, .86) 84px, #0b0806 170px); }
+.riga-quad { margin: 0 0 14px; padding: 6px 12px 0; border-radius: 2px; color: #2a1d14; box-shadow: 0 6px 22px rgba(0, 0, 0, .45);
+             background: linear-gradient(90deg, transparent 63px, rgba(140, 40, 30, .38) 63px, rgba(140, 40, 30, .38) 64px, transparent 64px), #ebe2cf; }
+.riga-quad .testata, .riga-quad .riga { display: grid; grid-template-columns: 40px 1fr; column-gap: 16px; align-items: end; }
+.riga-quad .testata { padding-bottom: 3px; border-bottom: 1px solid rgba(60, 80, 110, .38); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #6b5a48; }
+.riga-quad .riga { min-height: 44px; }
+.riga-quad .an { padding-bottom: 9px; font-size: 16px; font-style: italic; }
+.riga-quad .mano { display: block; height: 36px; width: auto; margin: 2px 0 4px -4px; overflow: visible; }
+.carta .a-chi { margin: 2px 0 4px; font-size: 12px; letter-spacing: .12em; color: rgba(239, 230, 216, .6); }
+.carta .voce { margin: 0 0 16px; font-size: 15.5px; line-height: 1.58; font-style: italic; }
+/* LA MANO DI NIVES (27/11 sera, Franco: «le scritte di Nives sarebbe meglio comparissero in qualche modo sull'immagine e non sotto nel riquadro nero… sotto
+   racconta meno»; scelta la 1, «la mano di Nives», e «se un velo grigio chiaro scorresse un po' sul testo ogni tanto sarebbe più bello»): le frasi si scrivono
+   sull'immagine una alla volta con la penna della firma (EMS Allure a tratto singolo, voci/<annata>.json da strumenti/frasi-a-mano.js). Inchiostro chiaro con
+   un'ombra scura intorno, perché si legga sulla foto; un tocco finisce la frase o passa alla dopo. Nella scheda la voce resta solo per i lettori di schermo. */
+.carta .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scritta { position: absolute; z-index: 2; left: 5%; top: 9%; width: 90%; height: 30%; opacity: 0; transition: opacity .6s; cursor: pointer; overflow: hidden;
+           background: radial-gradient(ellipse 75% 70% at 45% 45%, rgba(11, 8, 6, .42), rgba(11, 8, 6, 0) 72%); }
+.arrivata .scritta.pronta { opacity: 1; }
+.scritta-chi { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #f3ead8;
+               text-shadow: -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000, 2px 2px 0 #000, 0 -2px 0 #000, 0 2px 0 #000, -2px 0 0 #000, 2px 0 0 #000,
+                            -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+/* bianca come la scrittura (Franco: «quelle grigiette in alto non si leggono»), e tutte e due con un bordino nero al posto dell'ombra sfumata (Franco, 27/11:
+   «meglio se le fai con un bordino nero»; poi «bordino nero più spesso»): qui ombre nette di 2 px, nella scrittura a mano il filtro #bordino (il tratto
+   allargato di 2 px, in nero, sotto). Il velo grigio che passava sulla scritta è tolto (Franco: «ho visto che non sta bene»; in BOCCIATI.json). */
+.scritta svg { display: block; width: 100%; overflow: visible; }
+.scritta path { fill: none; stroke: #f3ead8; stroke-linecap: round; stroke-linejoin: round; }
+.scritta .frase { transition: opacity .7s; }
+/* PIÙ LEGGIBILI (29/11/2026). Franco: «tutte si perdano un po' sullo sfondo, cioè non hanno una visibilità del tutto sufficiente… si può
+   mettere dietro una striscia sopra trasparente leggera o qualcosa del genere per provare». Fra due prove (la striscia; un alone che segue le lettere) ha
+   scelto la striscia: «Direi la 1». Una striscia scura leggera larga tutta la colonna, sfumata sopra e sotto, dietro la riga piccola e la scrittura (l'ovale
+   scuro di prima si toglie); la mette stanza.js (?scr=no la spegne). */
+.striscia-scritta { position: absolute; z-index: 1; left: 0; right: 0; pointer-events: none; opacity: 0; transition: opacity .6s;
+                    background: linear-gradient(to bottom in oklab, rgba(11, 8, 6, 0), rgba(11, 8, 6, .56) 24%, rgba(11, 8, 6, .56) 76%, rgba(11, 8, 6, 0)); }
+.arrivata .scritta.pronta + .striscia-scritta { opacity: 1; }
+.con-striscia .scritta { background: none; }
+/* LA VISITA (28/11): il filmato con la voce di Nives occupa la colonna; la scheda «Prenota la visita» arriva alla fine o quando si salta.
+   Il riquadro del filmato lo mette il JS (posaVisita), lo stesso usato dal passaggio sulla tela: così il cambio tela → filmato non si vede. */
+.visita-film { inset: auto; object-fit: fill; transition: opacity .25s; }
+/* L'OMBRA SUL FILMATO DELLA VISITA (29/11 sera; Franco: «più chiara ma che compare già dal primo fotogramma… prenda tutto lo schermo… si dissolva gradualmente
+   con la rondine che vola fuori»): un velo scuro uniforme su tutto il filmato; il riquadro e la trasparenza li mette stanza.js (OMBRA_A, RONDINE_FUORI). */
+.ombra-persone { position: absolute; pointer-events: none; opacity: 0; transition: opacity .3s linear; background: rgba(11, 8, 6, .34); }
+/* LE SCRITTE DELLA VOCE NELLA VISITA (2/12/2026; Franco: «come nella HOME… Nella fascia più in basso e trasparenti. Così quella fascia regge bene la continuita del
+   filmato»): una fascia scura leggera in fondo al filmato, ferma per tutta la voce, e dentro una frase alla volta nel carattere della HOME (Georgia avorio con
+   l'ombra morbida, .frasi .riga in frasi-film/index.html). La frase sta sempre sulla riga di base: una frase corta non salta in alto. Posto, misura del carattere
+   e trasparenze li mette stanza.js (passoScritteVisita); sotto resta lo spazio per «Clic per saltare». */
+.fascia-voce { position: absolute; z-index: 1; box-sizing: border-box; padding: 3.2em 0 calc(46px + env(safe-area-inset-bottom)); pointer-events: none; opacity: 0;
+               background: linear-gradient(to top, rgba(11, 8, 6, .46), rgba(11, 8, 6, .36) 55%, rgba(11, 8, 6, 0));   /* Safari prima della 16.2 non conosce «in oklab» */
+               background: linear-gradient(to top in oklab, rgba(11, 8, 6, .46), rgba(11, 8, 6, .36) 55%, rgba(11, 8, 6, 0)); }
+.frase-voce { display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; min-height: calc(2 * 1.42em); margin: 0; padding: 0 9.5%; opacity: 0;   /* i margini in % del filmato, non della colonna (Codex: di traverso il filmato è largo un quarto) */
+              font-family: Georgia, 'Times New Roman', serif; line-height: 1.42; letter-spacing: .01em; text-align: center; text-wrap: balance;
+              color: rgb(243 234 217 / .92); text-shadow: 0 0 10px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .5); }
+.viaggio:has(.in-film) { cursor: pointer; }
+.colonna.in-film .carta { opacity: 0; pointer-events: none; }
+.salta { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(18px + env(safe-area-inset-bottom)); margin: 0; text-align: center; font-size: 13px;
+         letter-spacing: .14em; font-style: italic; color: #f3ead8; text-shadow: 0 1px 2px #000, 0 0 12px rgba(0, 0, 0, .9); opacity: 0; transition: opacity .8s; pointer-events: none; }
+.in-film .salta { opacity: .55; }
+.in-film .salta.vivo { opacity: 1; transition-duration: .25s; }
+.silenzio { position: absolute; z-index: 3; top: calc(12px + env(safe-area-inset-top)); right: 12px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(239, 230, 216, .35);
+            border-radius: 2px; background: rgba(11, 8, 6, .55); color: #efe6d8; font: 13px Georgia, 'Times New Roman', serif; letter-spacing: .08em; cursor: pointer; }
+/* IL BICCHIERE DEL 1893 (28/11): le date le scrive la pagina sopra il filmato (scelta di Franco: «se rimane visibile durante l'animazione va bene la 2»).
+   In carattere dritto (Georgia avorio), come nel filmato approvato, sul basamento di pietra (Franco, 28/11: «Le date scritte in digitale e non a mano e un po'
+   più in basso»; la penna di Nives qui è bocciata). Posto e opacità li mette il JS, fotogramma per fotogramma, sul tempo del filmato. */
+.data-dritta { position: absolute; z-index: 2; pointer-events: none; opacity: 0; margin: 0; transform: translate(-50%, -50%); white-space: nowrap; font-family: Georgia, 'Times New Roman', serif; letter-spacing: .06em; color: #efe6d8;
+               text-shadow: 0 1px 6px rgba(0, 0, 0, .75); }
+.data-dritta { line-height: 1; }
+/* la data incisa che si stacca dalla pietra della nicchia («la stessa pietra»): all'inizio è uguale alle date della stanza (.gesso, nicchia accesa) */
+.data-incisa { position: absolute; z-index: 2; pointer-events: none; opacity: 0; margin: 0; transform: translate(-50%, -50%); white-space: nowrap;
+               font: 600 15px/1 Georgia, 'Times New Roman', serif; letter-spacing: .16em; padding-left: .16em; color: rgb(34 16 5 / .82);
+               text-shadow: 0 1px 0 rgb(255 196 128 / .66), 0 -1px 0 rgb(0 0 0 / .55), 0 0 1px rgb(20 8 2 / .5); }
+.in-bicchiere .torna { opacity: 1; }
+.in-bicchiere .salta { bottom: auto; top: calc(72px + env(safe-area-inset-top)); opacity: .55; }   /* in basso c'è la data; quasi un minuto con la voce: si vede sempre, come nella Visita */
+.in-bicchiere.su-bottiglia .salta { top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); }   /* sulla bottiglia la data non c'è più, e in alto coprirebbe il collo */
+.in-bicchiere .salta.vivo { opacity: 1; transition-duration: .25s; }
+.viaggio:has(.in-bicchiere) { cursor: pointer; }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .carta { left: auto; width: 52%; top: 0; max-height: none; padding: 64px 18px 16px; overflow-y: auto; background: linear-gradient(to right, rgba(11, 8, 6, 0), rgba(11, 8, 6, .88) 22%, #0b0806 60%); }
+  .carta.lunga { padding: 0; background: linear-gradient(to right, rgba(11, 8, 6, 0), rgba(11, 8, 6, .88) 22%, #0b0806 60%); }
+  .carta.lunga .vuoto { height: 0; }
+  .carta.lunga .dentro { padding: 64px 18px 16px; background: none; }
+  .carta h2 { font-size: 19px; }
+  .invito { bottom: auto; top: calc(14px + env(safe-area-inset-top)); }   /* Codex, 24/11: di traverso l'invito copriva la fila bassa; in alto c'è la volta libera */
+}
+/* DOPO IL FILM (29/11/2026): la stanza sta sopra la fine del film d'apertura. Palco e fondo trasparenti: si vede il film sotto finché la tela non sale
+   (la sua opacità la mette stanza.js con lo scorrimento: l'ultima scena con le sue righe e la polvere si spegne, la stanza riaffiora in penombra). */
+.st-scena.dopo-film .st-incollato, .st-scena.dopo-film .st-palco { background: transparent; }
+.st-scena.dopo-film .sala { opacity: 0; visibility: hidden; }
+.st-scena.dopo-film .scorri { opacity: 0; }   /* 29/11: «Scorri» della stanza lo accende stanza.js quando la stanza è in vista (finché non si accende una nicchia) */
+/* 30/11/2026 (Franco: «è la scheda che sta in alto»; «Copre la bottiglia e sta in aria»): nelle nicchie con il filmato intero (intero: true in stanza.js) la scheda
+   lunga scende fino al fondo dello schermo, così non resta sospesa sull'immagine e copre meno la bottiglia; se il testo è lungo resta a metà e scorre come prima. */
+/* 30/11, la cura vera: la stanza si vede intera, a tutta altezza, e la bottiglia finisce all'84% dell'altezza (ultimo fotogramma di c-15-camera-barbera.mp4,
+   uguale sul telefono 360 × 662 e sullo schermo di Franco 1672 × 941). La scheda comincia SOTTO la bottiglia (--sotto, 86%), appoggiata al fondo: a riposo si vede
+   la prima fascia (annata e firma), il resto sale scorrendo, come nelle schede lunghe delle altre stanze. Sfumatura corta (24 px), per non scurire la bottiglia. */
+.colonna.intera .carta.lunga .vuoto { height: calc(var(--sotto, 84.5% + 26px) - 24px); }
+.colonna.intera .carta.lunga .dentro { padding-top: 24px; padding-bottom: calc(24px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, rgba(11, 8, 6, 0), rgba(11, 8, 6, .9) 24px, #0b0806 72px); }
+/* il bordo basso sfuma nel buio: la riga che continua sotto si legge come «c'è dell'altro», non come un taglio (occhio fresco, 30/11: «il titolo tagliato a metà
+   dal bordo sembra un errore»). Una velatura scura sopra la scheda, non una maschera: la maschera rendeva trasparente anche il fondo della scheda e sotto il titolo
+   spuntava la foto (occhio fresco, secondo giro). Officina: la sfumatura che compare solo quando c'è altro da scorrere usa le domande sullo stato di scorrimento,
+   non ancora su tutti i telefoni; qui basta fissa, e il margine in fondo alla scheda tiene fuori l'ultima riga quando si è scorso fino alla fine. */
+.colonna.intera.arrivata::after { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 24px; pointer-events: none;
+                                  background: linear-gradient(to bottom, rgb(11 8 6 / 0), rgb(11 8 6 / .92)); }
+.colonna.intera.arrivata:not(.scorsa)::after { opacity: 0; }   /* 1/12, il taglio pulito: a riposo la scheda finisce con la riga del quaderno, niente velatura sopra (stanza.js, impaginaScheda) */
+.carta p { text-wrap: pretty; }   /* niente parola sola a capo («bottiglie.», occhio fresco 30/11); dove il browser non lo sa fare, resta com'era */
+/* la stanza sale con la scheda, come una pagina (--su lo scrive stanza.js con lo scorrimento della scheda): la scheda non copre mai la bottiglia
+   (occhio fresco, 30/11: «il cartellino è salito sopra la foto e taglia la bottiglia al collo»). translate, non transform: non tocca gli zoom già in uso. */
+.colonna.intera :is(.film, canvas.tunnel) { translate: 0 var(--su, 0px); }
+/* la scritta a mano di Nives NON sale: resta al suo posto e svanisce nei primi 40 px di scorrimento (--vela da 1 a 0). Salendo andava a sbattere contro «Torna»
+   (occhio fresco, terzo giro); salendo e svanendo ci passava sotto, scritta su scritta (quarto giro). In 40 px il collo della bottiglia non arriva sotto la scritta.
+   filter: opacity si moltiplica con l'opacità che la scritta ha già (la comparsa .pronta), senza toccarla. */
+.colonna.intera :is(.scritta, .striscia-scritta) { filter: opacity(var(--vela, 1)); }
+.colonna.intera .torna { filter: opacity(var(--torna, 1)); transition: filter .3s; }   /* svanisce solo dove coprirebbe il collo della bottiglia (stanza.js); ricompare risalendo */
+@media (prefers-reduced-motion: reduce) { .colonna.intera .torna { transition: none; } }
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {   /* telefono di traverso: la scheda è il pannello a destra, come nelle altre stanze */
+  .colonna.intera .carta.lunga .vuoto { height: 0; }
+  .colonna.intera .carta.lunga .dentro { padding-top: 64px; background: none; }
+  .colonna.intera.arrivata::after { display: none; }
+  .colonna.intera :is(.film, canvas.tunnel) { translate: none; }
+  .colonna.intera :is(.scritta, .striscia-scritta) { filter: none; }
+}
