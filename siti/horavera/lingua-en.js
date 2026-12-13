@@ -57,7 +57,7 @@
     'La luna, da nuova a piena': 'The moon, from new to full', '14 giorni e 18 ore': '14 days and 18 hours',
     'Dalla luna nuova alla luna piena passano quattordici giorni e diciotto ore.': 'From new moon to full moon takes fourteen days and eighteen hours.',
     'La crisalide della monarca': 'The monarch’s chrysalis', 'circa due settimane': 'about two weeks',
-    'La monarca resta chiusa nella crisalide circa due settimane. Poi il guscio si fa trasparente e si apre dal basso.': 'The monarch stays shut in its chrysalis for about two weeks. Then the shell turns transparent and opens from the bottom.',
+    'Dentro la crisalide il bruco si disfa e si rifà farfalla in una quindicina di giorni; poi il guscio si spacca e la monarca esce piano, con le ali ancora molli da asciugare.': 'Inside the chrysalis the caterpillar comes apart and remakes itself as a butterfly in about fifteen days; then the shell splits and the monarch slowly climbs out, its wings still soft, waiting to dry.',
     'Undici giorni senza posarsi': 'Eleven days without landing', '13.560 km in 11 giorni': '13,560 km in 11 days',
     'Nell’ottobre 2022 una giovane pittima minore è volata dall’Alaska alla Tasmania senza mai posarsi: 13.560 chilometri in undici giorni.': 'In October 2022 a young bar-tailed godwit flew from Alaska to Tasmania without landing once: 13,560 kilometres in eleven days.',
     'La marea che scende': 'The ebbing tide', 'circa 6 ore e 12 minuti': 'about 6 hours and 12 minutes',
