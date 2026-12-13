@@ -45,7 +45,7 @@ window.TEMPI = [
     "nome": "La regina della notte",
     "numero": "una notte sola",
     "dice": "La regina della notte si apre dopo il tramonto e all’alba si chiude. Non si riapre più.",
-    "film": "regina.mp4"
+    "film": "regina-fiore.mp4"
    },
    {
     "voce": "uomo",
