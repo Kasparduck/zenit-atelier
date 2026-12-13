@@ -749,10 +749,20 @@ function disegnaNomi() {
     tp.setAttribute('href', sotto ? '#giro-nomi-sotto' : '#giro-nomi'); tp.setAttribute('startOffset', (giro / 720 * 100) + '%');
   });
 }
+const gruppoLamelle = $('#lamelle');
+const geometriaLamelle = Array.from(gruppoLamelle.children, g => {
+  const a = +g.dataset.a, rad = a * Math.PI / 180;
+  return { g, px: +g.dataset.px, py: +g.dataset.py, cos: Math.cos(rad), sin: Math.sin(rad), base: a + 194 };
+});
 function disegnaDiaframma(t) {   // t = 0 chiuso, 1 aperto
   apertura = t;
-  // le lamelle girano intorno al perno e si ritirano sotto la ghiera: aperte, il vetro è tutto libero
-  document.querySelectorAll('#lamelle g').forEach(g => { const a = +g.dataset.a * Math.PI / 180, fuori = t * 385; g.setAttribute('transform', `translate(${(+g.dataset.px + Math.cos(a) * fuori).toFixed(1)},${(+g.dataset.py + Math.sin(a) * fuori).toFixed(1)}) rotate(${+g.dataset.a + 180 + 14 - t * 46})`); g.style.opacity = t > .985 ? 0 : 1; });
+  const visibili = t > .985 ? '0' : '1';
+  if (gruppoLamelle.style.opacity !== visibili) gruppoLamelle.style.opacity = visibili;
+  if (visibili === '0') return;
+  const fuori = t * 385, ang = t * 46;
+  for (const { g, px, py, cos, sin, base } of geometriaLamelle) {
+    g.setAttribute('transform', `translate(${(px + cos * fuori).toFixed(1)},${(py + sin * fuori).toFixed(1)}) rotate(${base - ang})`);
+  }
 }
 function anima(da, a, ms, passo) {
   return new Promise(fine => { const t0 = performance.now(); const f = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; passo(da + (a - da) * e); k < 1 ? requestAnimationFrame(f) : fine(); }; requestAnimationFrame(f); });
@@ -1336,6 +1346,13 @@ async function apriSito(i) {
   }
   sopraNome = null; accendi();
   document.body.classList.add('aperto');   // le scritte intorno sfumano subito
+  // Una breve risposta delle lamelle conferma il clic mentre si prepara la pagina.
+  // Non si somma al tempo dell'uscita e non parte in modalità movimento ridotto.
+  const cenno = MUOVI && !qs.has('fermo') && apertura > .12
+    ? anima(apertura, apertura - .09, 145, v => {
+        if (aperto && mio === giroUscita) disegnaDiaframma(v);
+      })
+    : null;
   preparaPieno(i); await pienoPronto(i);
   if (!aperto || mio !== giroUscita) return;
   // le misure: il cerchio parte dal vetro (S0) e arriva a coprire lo schermo (1); il sito parte rimpicciolito fin quasi a stare nel vetro (k0: un filo meno, così
@@ -1348,7 +1365,9 @@ async function apriSito(i) {
   clearTimeout(sonno); paginaPiena.classList.remove('dorme', 'piena');
   cerchio.style.transition = pieno.style.transition = scena.style.transition = 'none'; metti(0); scena.style.opacity = 1;
   document.body.classList.add('esce-pronta'); paginaPiena.classList.add('vista');
-  if (MUOVI) { await dueFotogrammi(); await attesa(180); }
+  if (MUOVI) {
+    await Promise.all([cenno, dueFotogrammi().then(() => attesa(180))]);
+  }
   if (!aperto || mio !== giroUscita) return;
   // 2) tutto insieme, con una transizione sola: il cerchio e il sito crescono, l'obiettivo rimpicciolisce e alla fine, ormai un punto, sfuma; le lamelle si
   //    chiudono nella prima parte, finché l'obiettivo è ancora abbastanza grande da vederle; nel vetro il sito della lente si avvicina mentre sfuma
