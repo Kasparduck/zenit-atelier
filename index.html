@@ -537,7 +537,7 @@ body.tel.elenco-aperto .didascalia { opacity: 0; }
 <div class="didascalia" aria-live="polite">
   <b id="cosa-fa"></b>
   <span class="frase-wr"><span>Web Retold: il web, raccontato di nuovo.</span> <span>Uno sguardo d’autore, una forma che nasce ogni volta da un incontro.</span> <i>Il contrario del bello in serie.</i></span>
-  <span class="aiuto" id="aiuto">Clicca un nome sulla ghiera per portarlo in alto · clicca dentro l’obiettivo per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina · afferra la lente e trascina per muoverti</span>
+  <span class="aiuto" id="aiuto">Clicca un nome per portarlo in alto · clicca il nome in alto o la lente per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina · afferra la lente e trascina per muoverti</span>
 </div>
 
 <div class="modi" id="modi" role="group" aria-label="Come disporre i siti intorno alla lente">
@@ -617,7 +617,7 @@ window.TELEFONO = { tel: TEL, fono, chiuso: i => chiuso(i), copre: () => {
 /* IL SEGNO «PROVATO SUL TELEFONO» (18/11/2026 notte, Franco dal telefono, su Hora Vera: «è sfasato sulle visioni. Non si vede un kaiser. VENEZIA AUTUNNO è tagliato…»; «Perché questi controlli non sono stati fatti?»).
    Sul telefono un sito si apre a tutta pagina SOLO se nella sua riga di SITI c'è telefono: true, e quel segno si mette solo dopo che Franco l'ha provato sul suo telefono.
    Senza il segno il sito resta nella lente, sotto compare la nota e il tocco non lo apre. Hora Vera lo avrà alla tappa 1.7 della scaletta. */
-const AIUTO_TEL = 'Scorri sulla lente per cambiare sito · tocca per aprirlo', NOTA_TEL = 'Questo sito è un film: aprilo da uno schermo grande';
+const AIUTO_TEL = 'Scorri sulla lente per cambiare sito · tocca la lente o il nome in alto per aprirlo', NOTA_TEL = 'Questo sito è un film: aprilo da uno schermo grande';
 function notaTel(batti) { if (!TEL) return; const a = document.querySelector('#aiuto'), ch = chiuso(attivo);
   if (ch) a.textContent = NOTA_TEL; else if (a.classList.contains('nota')) a.textContent = AIUTO_TEL;
   a.classList.toggle('nota', ch); a.classList.remove('batte'); if (ch && batti) { void a.offsetWidth; a.classList.add('batte'); } }
@@ -727,7 +727,7 @@ if (DUE_ANELLI) {
   const tacche = (r1, r2, lungo) => Array.from({ length: 24 }, (_, i) => i).filter(i => i).map(i => { const a = i * 15 * Math.PI / 180, s = Math.sin(a), c = -Math.cos(a), k = i % 6 === 0 ? lungo : 0;
     return `<line x1="${(s * (r1 - k)).toFixed(1)}" y1="${(c * (r1 - k)).toFixed(1)}" x2="${(s * (r2 + k)).toFixed(1)}" y2="${(c * (r2 + k)).toFixed(1)}"/>`; }).join('');
   $('#tacche-zoom').innerHTML = tacche(396, 408, 5); $('#tacche-grande').innerHTML = tacche(471, 481, 4);
-  $('#aiuto').textContent = 'Clicca un nome sulla ghiera per portarlo in alto · clicca dentro l’obiettivo per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina il sito · il bordo esterno ingrandisce l\'obiettivo · afferra la lente e trascina per muoverti';
+  $('#aiuto').textContent = 'Clicca un nome per portarlo in alto · clicca il nome in alto o la lente per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina il sito · il bordo esterno ingrandisce l\'obiettivo · afferra la lente e trascina per muoverti';
   if (TEL) $('#aiuto').textContent = AIUTO_TEL;
 }
 function disegnaZoom() {
@@ -822,7 +822,9 @@ $('#anelli').addEventListener('pointerdown', e => {
   if ((ditoGhiera !== null && ditoGhiera !== e.pointerId) || presaLente) return;   // c'è già un dito sulla ghiera, o sulla lente
   if (TEL) annullaSalita();   // chi prende la ghiera sta scegliendo lui: un'apertura in attesa non parte più
   // 9/11: prima chiudeva subito il sito anche con un semplice clic sul nome; ora lo chiude solo se la ghiera gira davvero (vedi pointermove)
-  presa = TEL ? 'nomi' : g.dataset.presa; ditoGhiera = e.pointerId; girato = 0; voceGiu = e.target.closest('.voce'); angPrima = angolo(e); g.setPointerCapture?.(e.pointerId); e.preventDefault(); primoGesto();
+  presa = TEL ? 'nomi' : g.dataset.presa; ditoGhiera = e.pointerId; girato = 0; const voce = e.target.closest('.voce');
+  voceGiu = voce ? { i: +voce.dataset.i, inAlto: voce.classList.contains('in-alto') } : null;
+  angPrima = angolo(e); g.setPointerCapture?.(e.pointerId); e.preventDefault(); primoGesto();
 });
 addEventListener('pointermove', e => {
   if (!presa || e.pointerId !== ditoGhiera) return;
@@ -837,15 +839,16 @@ addEventListener('pointerup', e => {
   if (e.pointerId !== ditoGhiera) return;   // il rilascio di un altro dito non chiude questo gesto
   ditoGhiera = null;
   if (presa === 'nomi') { let d = angolo(e) - angPrima; if (d > 180) d -= 360; if (d < -180) d += 360; girato += Math.abs(d); }   // l'ultimo tratto, fino al rilascio
-  // un clic sul nome (senza girare la ghiera) apre il sito di quel nome a tutta pagina (11/11).
-  // Il nome si ricorda dal pointerdown: con il mouse agganciato alla ghiera, il rilascio arriva alla ghiera e non al nome
-  const v = voceGiu; voceGiu = null;
-  if (presa === 'nomi' && girato <= 3 && v) { presa = null; const i = +v.dataset.i;
-    // 11/12/2026, Franco: «Non deve aprirsi da solo, bisogna cliccare all'interno dell'obiettivo affinché si apra»: il nome va in alto con il suo sito nella
-    // lente e basta (sul computer con la piastrina che si accende); il sito si apre SOLO con un clic o un tocco dentro l'obiettivo
-    if (TEL) { if (i !== attivo) portaSotto(i); }
-    else saliEApri(i, false);
-    return; }
+  // Un nome già sotto la tacca apre il suo sito; gli altri nomi lo selezionano soltanto.
+  // Salviamo la posizione alla pressione: il nome può muoversi prima del rilascio.
+  const nome = voceGiu; voceGiu = null;
+  if (presa === 'nomi' && girato <= 3 && nome) {
+    presa = null;
+    if (nome.inAlto) { annullaSalita(); apriSito(nome.i); }
+    else if (TEL) { if (nome.i !== attivo) portaSotto(nome.i); }
+    else saliEApri(nome.i, false);
+    return;
+  }
   if (presa === 'nomi') {   // la ghiera dei nomi scatta sul nome più vicino alla tacca
     const i = ((Math.round(-angNomi / PASSO_NOMI) % SITI.length) + SITI.length) % SITI.length, meta = -Math.round(-angNomi / PASSO_NOMI) * PASSO_NOMI, da = angNomi;
     anima(da, meta, 450, v => { angNomi = v; disegnaNomi(); });
@@ -1499,10 +1502,10 @@ const EN = {
   'Un telescopio puntato verso di te: nella lente si vede un sito vero': 'A telescope pointed at you: a real website shows in the lens',
   'Il sito dentro la lente': 'The website inside the lens', 'Il sito a tutta pagina': 'The website, full screen',
   'Lente: trascina o usa la rotella per muoverti nel sito; frecce della tastiera per scorrere': 'Lens: drag or use the wheel to move around the site; arrow keys to scroll',
-  'Scorri sulla lente per cambiare sito · tocca per aprirlo': 'Swipe on the lens to change site · tap to open it', 'I siti della vetrina': 'The sites in the showcase',
+  'Scorri sulla lente per cambiare sito · tocca la lente o il nome in alto per aprirlo': 'Swipe on the lens to change sites · tap the lens or the top name to open the site', 'I siti della vetrina': 'The sites in the showcase',
   'Questo sito è un film: aprilo da uno schermo grande': 'This site is a film: open it on a large screen',
-  'Clicca un nome sulla ghiera per portarlo in alto · clicca dentro l’obiettivo per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina · afferra la lente e trascina per muoverti': 'Click a name on the ring to bring it to the top · click inside the lens to open the site full screen · turn the ring to change site · the knurled ring zooms in · grab the lens and drag to move around',
-  'Clicca un nome sulla ghiera per portarlo in alto · clicca dentro l’obiettivo per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina il sito · il bordo esterno ingrandisce l\'obiettivo · afferra la lente e trascina per muoverti': 'Click a name on the ring to bring it to the top · click inside the lens to open the site full screen · turn the ring to change site · the knurled ring zooms the site · the outer rim enlarges the lens · grab the lens and drag to move around',
+  'Clicca un nome per portarlo in alto · clicca il nome in alto o la lente per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina · afferra la lente e trascina per muoverti': 'Click a name to bring it to the top · click the top name or the lens to open the site full screen · turn the ring to change site · the knurled ring zooms in · grab the lens and drag to move around',
+  'Clicca un nome per portarlo in alto · clicca il nome in alto o la lente per aprire il sito a tutta pagina · gira la ghiera per cambiare sito · la ghiera zigrinata avvicina il sito · il bordo esterno ingrandisce l\'obiettivo · afferra la lente e trascina per muoverti': 'Click a name to bring it to the top · click the top name or the lens to open the site full screen · turn the ring to change site · the knurled ring zooms the site · the outer rim enlarges the lens · grab the lens and drag to move around',
   'Come disporre i siti intorno alla lente': 'How to arrange the sites around the lens', 'In salita': 'Rising', 'In discesa': 'Falling', 'A scalinata': 'Staircase',
   'Siti': 'Sites', 'Sezioni': 'Sections', 'Web Retold: il web, raccontato di nuovo.': 'Web Retold: the web, told anew.',
   'Uno sguardo d’autore, una forma che nasce ogni volta da un incontro.': 'An author’s eye, a form born each time from an encounter.', 'Il contrario del bello in serie.': 'The opposite of beauty by the dozen.',
