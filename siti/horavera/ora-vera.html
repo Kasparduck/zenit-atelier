@@ -208,15 +208,15 @@ body.torna .casa-velo { opacity: 1; }
 .qt-filo i { position: absolute; inset: 0; background: var(--oro); opacity: .8; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
 /* sul telefono, per oggi: una colonna (filmato, sotto il racconto), senza palco fermo */
 @media (max-width: 860px) {
-  .qt { --qt-r: calc(100vw - 32px); height: auto !important; padding: 64px 16px 72px; }
+  .qt { --qt-r: 100vw; height: auto !important; padding: 64px 0 72px; }   /* 13/12/2026, Franco: sul telefono la fascia da bordo a bordo, senza spazio ai lati; il margine resta solo ai testi */
   .qt-palco { position: static; height: auto; overflow: visible; display: block; }
-  .qt-dove { position: static; margin-bottom: 32px; }
+  .qt-dove { position: static; margin: 0 16px 32px; }
   .qt-filo { display: none; }
   .qt-fascia { flex-direction: column; align-items: stretch; width: auto; padding: 0; gap: 40px; transform: none !important; }
-  .qt-cartello { width: auto; margin-top: 24px; }
+  .qt-cartello { width: auto; margin-top: 24px; padding: 0 16px; }
   .qt-carta, .qt-carta.qt-destra { flex-direction: column; opacity: 1; }
   .qt-riq { width: 100%; }
-  .qt-testo { aspect-ratio: auto; padding: 24px 22px 28px; border-top: 0; }
+  .qt-testo { aspect-ratio: auto; padding: 24px 22px 28px; border-top: 0; border-left: 0; border-right: 0; }
   .qt-logo { position: static; transform: none; height: 88px; margin: 26px auto 0; }
   .qt-nome { font-size: 1.15rem; }
 }
