@@ -17,7 +17,7 @@ window.TEMPI = [
     "nome": "La crisalide della monarca",
     "numero": "circa due settimane",
     "dice": "Dentro la crisalide il bruco si disfa e si rifà farfalla in una quindicina di giorni; poi il guscio si spacca e la monarca esce piano, con le ali ancora molli da asciugare.",
-    "film": "crisalide-luce.mp4"
+    "film": "crisalide-schiusa.mp4"
    },
    {
     "voce": "vita",
