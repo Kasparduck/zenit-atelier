@@ -24,7 +24,7 @@ window.TEMPI = [
     "nome": "Undici giorni senza posarsi",
     "numero": "13.560 km in 11 giorni",
     "dice": "Nell’ottobre 2022 una giovane pittima minore è volata dall’Alaska alla Tasmania senza mai posarsi: 13.560 chilometri in undici giorni.",
-    "film": "pittima.mp4"
+    "film": "pittima-mare.mp4"
    }
   ]
  },
