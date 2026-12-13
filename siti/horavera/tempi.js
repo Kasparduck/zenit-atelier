@@ -10,7 +10,7 @@ window.TEMPI = [
     "nome": "La luna, da nuova a piena",
     "numero": "14 giorni e 18 ore",
     "dice": "Dalla luna nuova alla luna piena passano quattordici giorni e diciotto ore.",
-    "film": "luna.mp4"
+    "film": "luna-onde.mp4"
    },
    {
     "voce": "vita",
