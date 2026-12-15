@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<script>if (window.top === window.self) location.replace("https://turquoise-skills-289091.framer.app/ora-vera" + location.search + location.hash)</script>
+<script>if (window.top === window.self) location.replace("https://siti.webretold.com/ora-vera" + location.search + location.hash)</script>
 <script>/* il fermo immagine nella vetrina (11/12/2026): lo mette strumenti/prepara-vetrina-online.js */
 (() => { if (parent === window || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const gioca = HTMLMediaElement.prototype.play; let ferma = false, chiesto = false, tra = 0;
@@ -196,10 +196,13 @@ body.torna .casa-velo { opacity: 1; }
    che gli lascia il posto (il padding in basso di .qt-testo); pieno, senza trasparenza; le lancette le gira lo scorrimento */
 .qt-logo { position: absolute; left: 50%; bottom: calc(var(--qt-r) * .068); height: calc(var(--qt-r) * .165); aspect-ratio: 168 / 186; transform: translateX(-50%); pointer-events: none; overflow: visible; }
 .qt-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.qt-testo { position: relative; display: flex; flex-direction: column; justify-content: center; padding: 0 calc(var(--qt-r) * .1) calc(var(--qt-r) * .245); border: 1px solid var(--linea); }
-.qt-voce { font: 600 clamp(.6rem, calc(var(--qt-r) * .017), .74rem)/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--tenue); margin-bottom: calc(var(--qt-r) * .05); }
+.qt-testo { position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: calc(var(--qt-r) * .065) calc(var(--qt-r) * .1) calc(var(--qt-r) * .245); }   /* 15/12/2026, Franco: «una sottilissima striscia beige… linea beige più spessa… lungo tutta la fascia»: niente filo di contorno (a densità 1,15 usciva ora di una riga ora di due). 13/12/2026, Franco: «le scritte TERRA, UOMO, CIELO… sono tutte sfasate»: il testo parte dall'alto, la voce sta alla stessa altezza in ogni scheda */
+@media all {   /* 15/12/2026, Franco (scelta B): «Lato in alto della foto… lato a sinistra pure, una sottilissima striscia beige… lato in basso… linea beige più spessa, lato destro dell'immagine pure linea più spessa»; lo stesso sul riquadro con «I giorni»: sottile a sinistra e sotto, più spessa in alto. «Il beige è quello che abbiamo sempre usato nel sito» (--oro). Su tutta la fascia, anche sul telefono (Franco: «su cellulare non hai fatto nulla»). */
+  .qt-riq { box-sizing: border-box; border-style: solid; border-color: var(--oro); border-width: 1px 3px 3px 1px; }
+  .qt-cartello { box-sizing: border-box; align-self: stretch; padding: 0 24px; border-style: solid; border-color: var(--oro); border-width: 3px 0 1px 1px; } }
+.qt-voce { font: 600 clamp(.6rem, calc(var(--qt-r) * .017), .74rem)/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--tenue); margin-bottom: calc(var(--qt-r) * .04); }
 .qt-numero { font: 300 calc(var(--qt-r) * .078)/1.05 var(--serif); color: var(--blu); margin-bottom: calc(var(--qt-r) * .028); }
-.qt-nome { font: italic 400 calc(var(--qt-r) * .042)/1.2 var(--serif); color: var(--avorio); margin-bottom: calc(var(--qt-r) * .04); }
+.qt-nome { font: italic 400 calc(var(--qt-r) * .042)/1.2 var(--serif); color: var(--avorio); margin-bottom: calc(var(--qt-r) * .03); }
 .qt-dice { margin: 0; font: 400 clamp(14px, calc(var(--qt-r) * .026), 18px)/1.62 var(--sans); color: rgb(236 229 216 / .82); }
 .qt-dove { position: absolute; z-index: 2; left: clamp(18px, 4.2vw, 70px); top: 76px; margin: 0; display: flex; gap: 16px; align-items: baseline;   /* sotto HOME, che sta in alto a sinistra in ogni sezione */
   font: 600 .62rem/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--tenue); }
@@ -213,10 +216,10 @@ body.torna .casa-velo { opacity: 1; }
   .qt-dove { position: static; margin: 0 16px 32px; }
   .qt-filo { display: none; }
   .qt-fascia { flex-direction: column; align-items: stretch; width: auto; padding: 0; gap: 40px; transform: none !important; }
-  .qt-cartello { width: auto; margin-top: 24px; padding: 0 16px; }
+  .qt-cartello { width: auto; margin: 24px 16px 0; padding: 16px 18px 18px; }   /* nel riquadro beige: un poco di aria dentro e lontano dal bordo dello schermo */
   .qt-carta, .qt-carta.qt-destra { flex-direction: column; opacity: 1; }
   .qt-riq { width: 100%; }
-  .qt-testo { aspect-ratio: auto; padding: 24px 22px 28px; border-top: 0; border-left: 0; border-right: 0; }
+  .qt-testo { aspect-ratio: auto; padding: 24px 22px 28px; }
   .qt-logo { position: static; transform: none; height: 88px; margin: 26px auto 0; }
   .qt-nome { font-size: 1.15rem; }
 }

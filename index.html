@@ -477,7 +477,7 @@ body.tel.elenco-aperto .didascalia { opacity: 0; }
 <script>if (window.top === window.self) { var cfb = document.createElement('script'); cfb.defer = true; cfb.src = 'https://static.cloudflareinsights.com/beacon.min.js'; cfb.setAttribute('data-cf-beacon', '{"token": "7313bcfe5e044fdcbe135cdd73eac68a"}'); document.head.appendChild(cfb); }</script>
 </head>
 <body>
-<p class="firma"><span class="targa"><i></i><b>Web</b> Retold<i></i></span><span class="sezioni" role="navigation" aria-label="Sezioni"><button type="button" id="voce-siti" aria-current="page" aria-expanded="false" aria-controls="elenco-siti">Siti</button></span><span class="invito" id="invito">Progetto pagine web che non potrebbero <span>portare il nome di un altro.</span></span><span class="elenco-siti" id="elenco-siti" hidden></span></p>
+<p class="firma"><span class="targa"><i></i><b>Web</b> Retold<i></i></span><span class="sezioni" role="navigation" aria-label="Sezioni"><button type="button" id="voce-siti" aria-current="page" aria-expanded="false" aria-controls="elenco-siti">Siti</button></span><span class="invito" id="invito">Questi siti sono racconti: <span>seguili senza fretta.</span></span><span class="elenco-siti" id="elenco-siti" hidden></span></p>
 <div class="strisce" id="strisce" aria-hidden="true"></div>
 
 <main class="scena" data-decoro aria-label="Un telescopio puntato verso di te: nella lente si vede un sito vero"><div class="alone" aria-hidden="true"></div>
@@ -635,7 +635,7 @@ const inLingua = src => document.documentElement.lang === 'en' ? src + (src.incl
 const SITI = [
   { nome: 'STUDIO ANGELICATA', telefono: true, src: 'siti/angelicata/index.html', fondo: '#f4ede3', fa: "Studio legale · calcola le scadenze, capisce le parole della gente, mette in ordine le richieste",
     carte: [serie('angelicata', 1, 8), serie('angelicata', 9, 15)] },
-  { nome: 'HORA VERA', telefono: true, src: 'siti/horavera/ora-vera.html', fondo: '#0a0908', esce: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
+  { nome: 'HORA VERA', telefono: true, src: 'siti/horavera/ora-vera.html', fondo: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
     carte: [serie('hora', 1, 8), serie('hora', 9, 14)] }
 ];
 const PASSO_NOMI = 360 / SITI.length;
@@ -1495,7 +1495,7 @@ else mostraSito(attivo, true).then(() => {
    dall'indirizzo (?lang=en). Una frase nuova nella pagina = una riga nuova in EN; quelle rimaste in italiano le dice window.LINGUA.mancanti().
    La busta ha la sua immagine senza parola per l'inglese (vedi «LA BUSTA IN INGLESE» nello stile). Resta in italiano, per ora: la pagina dell'informativa privacy. */
 const EN = {
-  'Progetto pagine web che non potrebbero': 'I design web pages that could never', 'portare il nome di un altro.': 'carry anyone else’s name.', 'Quanto costa un sito-racconto': 'What a story-website costs',
+  'Questi siti sono racconti:': 'These sites are stories:', 'seguili senza fretta.': 'follow them unhurried.', 'Quanto costa un sito-racconto': 'What a story-website costs',
   'Un telescopio puntato verso di te: nella lente si vede un sito vero': 'A telescope pointed at you: a real website shows in the lens',
   'Il sito dentro la lente': 'The website inside the lens', 'Il sito a tutta pagina': 'The website, full screen',
   'Lente: trascina o usa la rotella per muoverti nel sito; frecce della tastiera per scorrere': 'Lens: drag or use the wheel to move around the site; arrow keys to scroll',

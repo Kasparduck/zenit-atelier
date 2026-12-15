@@ -49,10 +49,10 @@ window.TEMPI = [
    },
    {
     "voce": "uomo",
-    "nome": "L’ombra della meridiana",
-    "numero": "15 gradi ogni ora",
-    "dice": "Il Sole avanza di quindici gradi ogni ora: trecentosessanta in un giorno. L’ombra lo segue.",
-    "film": "meridiana.mp4"
+    "nome": "Le candele di re Alfredo",
+    "numero": "4 ore ogni candela",
+    "dice": "Re Alfredo d’Inghilterra misurava il giorno con sei candele di cera segnate a tacche: ognuna bruciava quattro ore. Perché il vento non le affrettasse, le teneva in una lanterna di corno.",
+    "film": "candela-toni.mp4"
    }
   ]
  },
@@ -62,11 +62,11 @@ window.TEMPI = [
   "tempo": "Allegro",
   "voci": [
    {
-    "voce": "cielo",
-    "nome": "Il buio dell’eclissi",
-    "numero": "6 minuti e 23 secondi",
-    "dice": "Il 2 agosto 2027, vicino a Luxor, il buio dell’eclissi totale durerà sei minuti e ventitré secondi.",
-    "film": "eclissi.mp4"
+    "voce": "terra",
+    "nome": "Il geyser Old Faithful",
+    "numero": "fino a 5 minuti",
+    "dice": "Nel parco di Yellowstone il geyser Old Faithful erutta circa ogni cento minuti: per un minuto e mezzo, a volte fino a cinque, l’acqua bollente sale fino a cinquantacinque metri. Poi tace fino alla volta dopo.",
+    "film": "geyser-toni.mp4"
    },
    {
     "voce": "vita",
@@ -80,7 +80,7 @@ window.TEMPI = [
     "nome": "Il discorso di Gettysburg",
     "numero": "due minuti, 272 parole",
     "dice": "Il 19 novembre 1863, a Gettysburg, Lincoln parlò per circa due minuti: dieci periodi, duecentosettantadue parole. L’oratore prima di lui aveva parlato due ore.",
-    "film": "gettysburg.mp4"
+    "film": "gettysburg-folla.mp4"
    }
   ]
  },
@@ -90,11 +90,11 @@ window.TEMPI = [
   "tempo": "Presto",
   "voci": [
    {
-    "voce": "cielo",
-    "nome": "Il raggio verde",
-    "numero": "un secondo o due",
-    "dice": "Al tramonto, con il mare piatto e l’aria limpida, l’ultimo bordo del sole diventa verde per un secondo o due.",
-    "film": "raggio-verde.mp4"
+    "voce": "acqua",
+    "nome": "Una goccia di pioggia",
+    "numero": "circa 9 metri al secondo",
+    "dice": "Una grossa goccia di pioggia cade a circa nove metri al secondo. Quando tocca l’acqua, la corona che alza dura meno di un decimo di secondo.",
+    "film": "goccia.mp4"
    },
    {
     "voce": "vita",
