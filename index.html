@@ -635,7 +635,8 @@ const inLingua = src => document.documentElement.lang === 'en' ? src + (src.incl
 const SITI = [
   { nome: 'STUDIO ANGELICATA', telefono: true, src: 'siti/angelicata/index.html', fondo: '#f4ede3', fa: "Studio legale · calcola le scadenze, capisce le parole della gente, mette in ordine le richieste",
     carte: [serie('angelicata', 1, 8), serie('angelicata', 9, 15)] },
-  { nome: 'HORA VERA', telefono: true, src: 'siti/horavera/ora-vera.html', fondo: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
+  { nome: 'HORA VERA', telefono: true, src: 'https://siti.webretold.com/ora-vera',   /* 15/12/2026, Franco: «Io ho bisogno su Web Retold»: la pagina vera in Framer, non la copia ferma */
+    fondo: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
     carte: [serie('hora', 1, 8), serie('hora', 9, 14)] }
 ];
 const PASSO_NOMI = 360 / SITI.length;
@@ -1389,7 +1390,10 @@ torna.addEventListener('click', chiudiSito);
 addEventListener('message', e => {
   if (!e.data) return;
   if (e.data.esci) chiudiSito();   // Esc premuto dentro il sito: i nostri siti lo passano alla vetrina
-  if (e.data.rovescio === 'fatto' && e.source === pieno.contentWindow) pienoRovescio = true;   // il sito a tutta pagina dice che si è rovesciato
+  if (e.data.rovescio === 'fatto' && e.source === pieno.contentWindow) pienoRovescio = true;
+  // 15/12/2026: una pagina di Framer si sveglia dopo il suo caricamento e lo dice ({ lente: 'pronta' }): se il rovescio era partito troppo presto
+  // e non l'ha sentito, glielo rimando (finché la luce non è tornata). Così esce capovolta e con il fermo immagine anche lei.
+  if (e.data.lente === 'pronta' && e.source === pieno.contentWindow && pienoCaricato && !pienoRovescio && !(aperto && luceTornata)) pieno.contentWindow.postMessage({ rovescio: 1, foto: scuro(pienoDi) ? 1 : .6 }, '*');   // il sito a tutta pagina dice che si è rovesciato
   // 21/11/2026 sera: una pagina di Framer, nella lente o a tutta pagina, chiede se sta dentro la vetrina. Le rispondo con la lingua di adesso: così
   // nasconde la sua linguetta (qui sopra c'è già la mia, nello stesso punto) e mi segue in ogni pagina, anche dopo una voce del suo menu.
   if (e.data.chiede === 'vetrina' && (e.source === pieno.contentWindow || e.source === cornice.contentWindow)) e.source.postMessage({ vetrina: 1, lingua }, '*');
