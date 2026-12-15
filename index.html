@@ -54,6 +54,11 @@ body::after { content: ""; position: fixed; inset: 0; pointer-events: none; opac
 /* gli anelli disegnati */
 .anelli { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .anelli .presa { cursor: grab; }
+/* la ghiera dei nomi nel suo SVG (15/12/2026): il riquadro intero non prende il mouse (sotto ci sono le altre ghiere), solo i nomi e la loro fascia;
+   mentre gira (.gira, da disegnaNomi) è uno strato suo della scheda grafica, da ferma torna disegnata nitida */
+.anelli-nomi { pointer-events: none; transform-origin: 50% 50%; }
+.anelli-nomi > g { pointer-events: visiblePainted; }
+.anelli-nomi.gira { will-change: transform; }
 #ghiera-grande { display: none; } body.due-anelli #ghiera-grande { display: inline; }   /* il secondo anello: solo in prova */
 .tacche line { stroke: rgb(255 240 220 / .55); stroke-width: 1.4; stroke-linecap: round; transition: stroke .25s; }
 body.due-anelli .presa:hover .tacche line { stroke: #f2ad7b; }   /* con il mouse sopra un anello le sue tacche diventano di rame: si capisce che lì si prende */   /* le tacche incise che fanno vedere che un anello gira */
@@ -68,12 +73,15 @@ body.due-anelli .presa:hover .tacche line { stroke: #f2ad7b; }   /* con il mouse
 /* IL RICHIAMO SUL NOME IN ALTO (17/11/2026, Franco: «Sul telescopio pure bisogna forse attirare l'attenzione sul fatto che il sito è cliccabile quando si
    trova in alto sulla ghiera»). Tra tre modi (piastrina, freccetta, tacca) ha scelto la piastrina: «Ok, la 1». Ogni 6 secondi, sotto il nome in alto (classe
    «in-alto», da disegnaNomi), si accende per un attimo la piastrina di platino che esce con il mouse: fa vedere da sola che cosa succede se ci si va sopra. */
-.voce.in-alto:not(.sopra) .piastra { animation: piastra-respira 6s ease-in-out infinite; }
-.voce.in-alto:not(.sopra) .nome-sito { animation: nome-respira 6s ease-in-out infinite; }
+/* 15/12/2026 (Franco: «la lente gira male e in modo poco fluido»): prima era un'animazione infinita di 6 secondi, e il browser ricalcolava la ghiera a ogni
+   fotogramma anche nei 4 secondi e mezzo in cui non cambiava niente (misurato: metà del tempo di calcolo dello stile). Ora la classe «respira» la mette
+   respiro() ogni 6 secondi e dura solo il tratto acceso (1,62 s = dal 3% al 30% dei 6 secondi di prima): stessi tempi, stessa curva */
+body:not(.aperto) .voce.in-alto.respira:not(.sopra):not(.lampo) .piastra { animation: piastra-respira 1.62s ease-in-out; }
+body:not(.aperto) .voce.in-alto.respira:not(.sopra):not(.lampo) .nome-sito { animation: nome-respira 1.62s ease-in-out; }
 /* 17/11, Franco: «anche quando HORA VERA sale deve avere l'effetto 1 che compare quando è in alto»: il giro comincia con la piastrina accesa, così si accende
    appena un nome arriva in alto (prima arrivava dopo 4 secondi, a sito già aperto) */
-@keyframes piastra-respira { 0%, 3%, 30%, 100% { opacity: 0; } 9%, 20% { opacity: 1; } }
-@keyframes nome-respira { 0%, 3%, 30%, 100% { fill: #f5f7fa; } 9%, 20% { fill: #141210; } }
+@keyframes piastra-respira { 0%, 100% { opacity: 0; } 22.2%, 63% { opacity: 1; } }
+@keyframes nome-respira { 0%, 100% { fill: #f5f7fa; } 22.2%, 63% { fill: #141210; } }
 .voce.in-alto.lampo .piastra, .voce.lampo .piastra { animation: piastra-lampo 2s ease-in-out; }   /* nome a parte: cambiando nome l'animazione riparte da capo */
 .voce.in-alto.lampo .nome-sito, .voce.lampo .nome-sito { animation: nome-lampo 2s ease-in-out; }
 @keyframes piastra-lampo { 0%, 9%, 90%, 100% { opacity: 0; } 27%, 60% { opacity: 1; } }
@@ -122,8 +130,8 @@ body.pronto .strisce.cambia { opacity: 0; transition: opacity .35s; }
    chiaro». «Attento solo alla freccettina gialla che è fatta male»: la freccia è DISEGNATA (tratto sottile, punta aperta), non il carattere → della scrittura.
    Con il mouse sopra la pagina la targhetta diventa di platino, come i nomi sulla ghiera; il clic apre il sito (codice: «il clic sulla pagina piena»). */
 .pv { position: relative; }
-.targhetta { position: absolute; left: 30%; top: 86%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: .9em; padding: .72em .95em .72em 1.2em; border-radius: 8px; background: rgb(9 13 19 / .95); border: 2px solid #e0935c; z-index: 2;
-  color: #fff; font: normal 600 clamp(12px, calc(var(--carta-w) * .034), 16px)/1 "Manrope", sans-serif; letter-spacing: .26em;   /* 17/11 sera: bordo di rame pieno e scritta più grande («i bordi sono poco evidenziati e le scritte stesse si vedono male») */ text-transform: uppercase; white-space: nowrap; transition: left 1.6s linear, top 1.6s linear, background .35s, color .35s, border-color .35s, opacity .5s; }   /* scivola lungo la pagina per restare dove si legge: postoTarga() */
+.targhetta { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); will-change: transform; display: flex; align-items: center; gap: .9em; padding: .72em .95em .72em 1.2em; border-radius: 8px; background: rgb(9 13 19 / .95); border: 2px solid #e0935c; z-index: 2;
+  color: #fff; font: normal 600 clamp(12px, calc(var(--carta-w) * .034), 16px)/1 "Manrope", sans-serif; letter-spacing: .26em;   /* 17/11 sera: bordo di rame pieno e scritta più grande («i bordi sono poco evidenziati e le scritte stesse si vedono male») */ text-transform: uppercase; white-space: nowrap; transition: transform 1.6s linear, background .35s, color .35s, border-color .35s, opacity .5s; }   /* scivola lungo la pagina per restare dove si legge: postoTarga(). 15/12/2026 (Franco: «la lente gira male e in modo poco fluido»): scivola con transform e non più con left e top: prima ogni suo passo faceva ridisegnare a ogni fotogramma la pagina piena sotto, con il suo filtro e la sua ombra (misurato: la vetrina da circa 20 a circa 34 fotogrammi al secondo) */
 .targhetta::after { content: ""; flex: none; width: 1.85em; height: .78em; background: #e0935c; animation: freccia 4s ease-in-out infinite; transition: background .35s;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpath d='M1 5h21M17.6 1.2 22 5l-4.4 3.8' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 10'%3E%3Cpath d='M1 5h21M17.6 1.2 22 5l-4.4 3.8' fill='none' stroke='black' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -523,11 +531,13 @@ body.tel.elenco-aperto .didascalia { opacity: 0; }
         <g id="tacche-grande" class="tacche"></g>
         <line x1="0" y1="-466" x2="0" y2="-486" stroke="url(#rame)" stroke-width="2.4" stroke-linecap="round"/>
       </g>
+      <path id="tacca-nomi" d="M -10,-513 L 10,-513 L 0,-494 Z" fill="url(#rame)" pointer-events="none"/>
+    </svg>
+    <svg class="anelli anelli-nomi" id="anelli-nomi" viewBox="-500 -500 1000 1000" aria-hidden="true">
       <g id="ghiera-nomi" class="presa" data-presa="nomi">
         <circle r="444.3" fill="none" stroke="#000" stroke-opacity="0" stroke-width="32" pointer-events="stroke"/>
         <g id="nomi"></g>
       </g>
-      <path id="tacca-nomi" d="M -10,-513 L 10,-513 L 0,-494 Z" fill="url(#rame)" pointer-events="none"/>
     </svg>
 
 <div class="cattura" id="cattura" role="img" aria-label="Lente: trascina o usa la rotella per muoverti nel sito; frecce della tastiera per scorrere"></div>
@@ -636,7 +646,9 @@ const SITI = [
   { nome: 'STUDIO ANGELICATA', telefono: true, src: 'siti/angelicata/index.html', fondo: '#f4ede3', fa: "Studio legale · calcola le scadenze, capisce le parole della gente, mette in ordine le richieste",
     carte: [serie('angelicata', 1, 8), serie('angelicata', 9, 15)] },
   { nome: 'HORA VERA', telefono: true, src: 'https://siti.webretold.com/ora-vera',   /* 15/12/2026, Franco: «Io ho bisogno su Web Retold»: la pagina vera in Framer, non la copia ferma */
-    fondo: '#0a0908', spenta: ['hora-', 'hora-g-'], fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
+    fondo: '#0a0908', spenta: ['hora-', 'hora-g-'],
+    esce: '#0a0908',   /* 15/12/2026, Franco: «è brutto il bianco che compare nella lente». La pagina d'apertura è tutta filmato, e il filmato nel rovescio resta com'è:
+                          intorno al sito che cresce (sopra, sotto e nella fascia della barra) il fondo capovolto era bianco. Qui il fondo resta il suo nero */ fa: "Orologi d'autore · racconta il tempo come un film: otto città dall'alba alla sera, quattro tempi, l'atelier",
     carte: [serie('hora', 1, 8), serie('hora', 9, 14)] }
 ];
 const PASSO_NOMI = 360 / SITI.length;
@@ -732,14 +744,24 @@ if (DUE_ANELLI) {
   if (TEL) $('#aiuto').textContent = AIUTO_TEL;
 }
 function disegnaZoom() {
+  if (typeof svegliaGiro === 'function') svegliaGiro();   // 15/12/2026: lo zoom o lo spostamento del sito svegliano il ciclo del telescopio (messa a fuoco, inerzia)
   $('#ghiera-zoom').setAttribute('transform', `rotate(${-posZoom(zoom)})`); $('#ghiera-grande').setAttribute('transform', `rotate(${giroBordo.toFixed(2)})`);
   const s = scala() * zoom, maxPan = Math.max(0, (1280 * s - vetro.clientWidth) / 2) + vetro.clientWidth * .3;   // 9/11: di lato ci si muove sempre, anche senza zoom, fino a portare i bordi del sito al centro della lente
   panX = Math.max(-maxPan, Math.min(maxPan, panX));
   sito.style.setProperty('--s', s.toFixed(4)); sito.style.setProperty('--px', panX.toFixed(1) + 'px');
 }
+const NOMI_SVG = $('#anelli-nomi'); let giraNomi = 0;
+// il respiro del nome in alto (vedi .respira nello stile): ogni 6 secondi, il primo 0,18 s dopo che il nome è arrivato in alto, come faceva l'animazione infinita
+let respiroDi = null, respiroId = 0;
+function respiro() {
+  const v = document.querySelector('.voce.in-alto'); if (v === respiroDi) return;
+  respiroDi = v; clearTimeout(respiroId); document.querySelectorAll('.voce.respira').forEach(x => x.classList.remove('respira'));
+  if (v) respiroId = setTimeout(function batti() { v.classList.remove('respira'); void v.getBBox(); v.classList.add('respira'); respiroId = setTimeout(batti, 6000); }, 180);
+}
 function disegnaNomi() {
-  $('#ghiera-nomi').setAttribute('transform', `rotate(${angNomi})`); segnaPuntini();
-  document.querySelectorAll('.voce').forEach(v => { const a = (((+v.dataset.i * PASSO_NOMI + angNomi) % 360) + 360) % 360; v.classList.toggle('in-alto', a < 8 || a > 352); });
+  // 15/12/2026: la ghiera dei nomi gira con transform di CSS sul suo SVG (vedi .anelli-nomi): durante il giro è uno strato della scheda grafica, 0,4 s dopo l'ultimo passo torna disegnata nitida
+  NOMI_SVG.style.transform = 'rotate(' + (+angNomi).toFixed(3) + 'deg)'; NOMI_SVG.classList.add('gira'); clearTimeout(giraNomi); giraNomi = setTimeout(() => NOMI_SVG.classList.remove('gira'), 400); segnaPuntini();
+  document.querySelectorAll('.voce').forEach(v => { const a = (((+v.dataset.i * PASSO_NOMI + angNomi) % 360) + 360) % 360; v.classList.toggle('in-alto', a < 8 || a > 352); }); respiro();
   // 11/11: un nome che sta nella metà bassa della ghiera si gira e si legge dritto, da sinistra a destra (prima era capovolto). Cambia verso quando passa
   // da un fianco (a ore 3 o a ore 9), con un po' di margine perché non sfarfalli sul confine
   document.querySelectorAll('.nome-sito textPath').forEach(tp => {
@@ -818,13 +840,14 @@ if (TEL) {
    non cambia niente. E la soglia «ha girato o ha solo toccato» conta anche l'ultimo tratto, fino al punto in cui il dito si alza. */
 let ditoGhiera = null;
 const mollaGhiera = () => { presa = null; ditoGhiera = null; voceGiu = null; };
-$('#anelli').addEventListener('pointerdown', e => {
+const ANELLI = [$('#anelli'), $('#anelli-nomi')];   // 15/12/2026: i nomi stanno in un SVG loro (vedi .anelli-nomi): gli stessi gesti valgono su tutti e due
+ANELLI.forEach(a => a.addEventListener('pointerdown', e => {
   const g = e.target.closest('.presa'); if (!g) return;
   if ((ditoGhiera !== null && ditoGhiera !== e.pointerId) || presaLente) return;   // c'è già un dito sulla ghiera, o sulla lente
   if (TEL) annullaSalita();   // chi prende la ghiera sta scegliendo lui: un'apertura in attesa non parte più
   // 9/11: prima chiudeva subito il sito anche con un semplice clic sul nome; ora lo chiude solo se la ghiera gira davvero (vedi pointermove)
   presa = TEL ? 'nomi' : g.dataset.presa; ditoGhiera = e.pointerId; girato = 0; voceGiu = e.target.closest('.voce'); angPrima = angolo(e); g.setPointerCapture?.(e.pointerId); e.preventDefault(); primoGesto();
-});
+}));
 addEventListener('pointermove', e => {
   if (!presa || e.pointerId !== ditoGhiera) return;
   let d = angolo(e) - angPrima; if (d > 180) d -= 360; if (d < -180) d += 360; angPrima += d;
@@ -833,7 +856,7 @@ addEventListener('pointermove', e => {
   else { girato += Math.abs(d); angNomi += d; disegnaNomi(); }
 });
 addEventListener('pointercancel', e => { if (e.pointerId === ditoGhiera) mollaGhiera(); });
-$('#anelli').addEventListener('lostpointercapture', e => { if (e.pointerId === ditoGhiera) mollaGhiera(); });   // dopo un rilascio normale arriva tardi, a stato già azzerato, e non fa niente
+ANELLI.forEach(a => a.addEventListener('lostpointercapture', e => { if (e.pointerId === ditoGhiera) mollaGhiera(); }));   // dopo un rilascio normale arriva tardi, a stato già azzerato, e non fa niente
 addEventListener('pointerup', e => {
   if (e.pointerId !== ditoGhiera) return;   // il rilascio di un altro dito non chiude questo gesto
   ditoGhiera = null;
@@ -854,12 +877,12 @@ addEventListener('pointerup', e => {
   }
   presa = null;
 });
-$('#anelli').addEventListener('wheel', e => {
+ANELLI.forEach(a => a.addEventListener('wheel', e => {
   const g = e.target.closest('.presa'); if (!g) return; e.preventDefault(); primoGesto();
   if (g.dataset.presa === 'grande') return;   // il bordo esterno ha la sua rotella, qui sotto
   else if (g.dataset.presa === 'zoom') { zoomMeta = Math.max(.6, Math.min(3, zoomMeta * Math.exp(-e.deltaY * .0012))); versoLeMete(); }
   else { angNomi -= Math.sign(e.deltaY) * PASSO_NOMI; disegnaNomi(); mostraSito(attivo + Math.sign(e.deltaY)); }
-}, { passive: false });
+}, { passive: false }));
 // LA ROTELLA SUL BORDO ESTERNO (il secondo anello). Ascolta prima di tutti (cattura): così il gesto cominciato sul bordo resta suo anche quando,
 // crescendo, il bordo è scappato da sotto il puntatore e lì sotto adesso ci sono i nomi o la zigrinata.
 let ruotaBordo = 0, ruotaDove = [0, 0];
@@ -901,7 +924,7 @@ lente.addEventListener('pointermove', e => {
   scorri(-dy / (scala() * zoom)); panX += dx; disegnaZoom();
   spinta = [spinta[0] + dx, spinta[1] + dy]; inerzia = [inerzia[0] * .5 + dx * .5, inerzia[1] * .5 + dy * .5]; ultimoMoto = performance.now();
 });
-const lascia = () => { ditoLente = null; if (!presaLente) return; presaLente = null; lente.classList.remove('presa-lente'); if (performance.now() - ultimoMoto > 90) inerzia = [0, 0]; };
+const lascia = () => { ditoLente = null; if (!presaLente) return; presaLente = null; lente.classList.remove('presa-lente'); if (performance.now() - ultimoMoto > 90) inerzia = [0, 0]; svegliaGiro(); };
 // sul telefono un tocco sulla lente apre il sito. 18/11/2026: un dito vero trema di qualche pixel mentre tocca, e prima bastavano 8 px sommati per non aprire:
 // ora conta quanto si è allontanato dal punto di partenza (meno di 10 px); chi trascina per scorrere va ben oltre.
 // E lo stesso giorno (soluzione 1 di Franco, «di scorrere il dito sulla lente»): il dito che scorre di lato (più di 40 px, più di lato che in altezza) cambia
@@ -985,25 +1008,32 @@ addEventListener('keydown', e => {
 });
 
 const forza = (qs.get('gira') || '').split(',').map(Number);
+/* IL CICLO DEL TELESCOPIO DORME QUANDO NON HA NIENTE DA FARE (15/12/2026, Franco: «la lente gira male e in modo poco fluido. Valuta per favore fluidità e
+   responsività»). Prima chiedeva un fotogramma nuovo 60 volte al secondo per sempre, anche fermo e anche con un sito aperto a tutta pagina: così il browser
+   rifaceva a ogni fotogramma il conto di tutte le animazioni delle strisce invece di lasciarle alla scheda grafica (misurato con una traccia: il ricalcolo
+   dello stile prendeva più di metà del tempo). Ora gira solo finché c'è inerzia della lente, la messa a fuoco dello zoom, o la prova ?gira; lo sveglia
+   svegliaGiro(), chiamata da disegnaZoom() (zoom, trascinamento, inerzia) e dal rilascio della lente. Le inclinazioni si scrivono solo se cambiano. */
+var giroVivo, giroScritto;   // var e senza valore: disegnaZoom() può chiamare svegliaGiro() anche prima di questa riga, e qui non si azzera
+function svegliaGiro() { if (!giroVivo) { giroVivo = true; requestAnimationFrame(giro); } }
 function giro() {
-  if (aperto) return requestAnimationFrame(giro);   // mentre un sito esce o è a tutta pagina il telescopio non ha niente da calcolare: si lascia libera la pagina
-  let tx, ty;
-  if (qs.get('gira')) { tx = forza[0] / 10 * 7; ty = forza[1] / 10 * 7; }
+  if (aperto) { giroVivo = false; return; }   // mentre un sito esce o è a tutta pagina il telescopio non ha niente da calcolare: si lascia libera la pagina
+  let tx, ty, ancora = false;
+  if (qs.get('gira')) { tx = forza[0] / 10 * 7; ty = forza[1] / 10 * 7; ancora = true; }
   else {
-    // inclinazione: dalla parte in cui si tira (e un filo verso il puntatore, per dare vita); torna dritto da solo
     tx = 0;   // 9/11, Franco: «non farlo oscillare il telescopio, lascialo fisso»
     ty = 0;
     spinta = [spinta[0] * .84, spinta[1] * .84];
     if (!presaLente && (Math.abs(inerzia[0]) > .25 || Math.abs(inerzia[1]) > .25)) {
       scorri(-inerzia[1] / (scala() * zoom)); panX += inerzia[0]; disegnaZoom();
-      inerzia = [inerzia[0] * .92, inerzia[1] * .92];
+      inerzia = [inerzia[0] * .92, inerzia[1] * .92]; ancora = true;
     }
   }
-  tel.style.setProperty('--ry', tx.toFixed(2) + 'deg'); tel.style.setProperty('--rx', (-ty).toFixed(2) + 'deg');
   // la messa a fuoco: durante lo zoom il sito si sfoca appena e torna nitido in fretta
   sfoca = Math.max(sfoca * .8, Math.min(2.2, Math.abs(zoom * grande - ultimoZoom) * 40)); ultimoZoom = zoom * grande;
-  sito.style.setProperty('--sfoca', sfoca > .2 ? sfoca.toFixed(2) + 'px' : '0px');
-  requestAnimationFrame(giro);
+  if (sfoca > .2) ancora = true;
+  const scritto = tx.toFixed(2) + '|' + (-ty).toFixed(2) + '|' + (sfoca > .2 ? sfoca.toFixed(2) + 'px' : '0px');
+  if (scritto !== giroScritto) { giroScritto = scritto; const [ry, rx, sf] = scritto.split('|'); tel.style.setProperty('--ry', ry + 'deg'); tel.style.setProperty('--rx', rx + 'deg'); sito.style.setProperty('--sfoca', sf); }
+  if (ancora) requestAnimationFrame(giro); else giroVivo = false;
 }
 
 /* ---------- i siti intorno alla lente (11/11/2026, idea di Franco): strisce di carte, spente; a colori quelle del sito scelto.
@@ -1128,7 +1158,7 @@ function postoTarga(p, d, larga, ora, alta = corpoTarga(p) * 2.6) {   // «ora»
 function mettiTarga(c, p, t, subito) {
   const e = c.firstElementChild; if (!e) return;
   if (subito) e.style.transition = 'none';
-  e.style.left = (50 + t.lx / p.w * 100).toFixed(2) + '%'; e.style.top = (50 + t.ly / p.h * 100).toFixed(2) + '%';
+  e.style.transform = 'translate(-50%, -50%) translate(' + t.lx.toFixed(1) + 'px, ' + t.ly.toFixed(1) + 'px)';   // lx e ly sono già in px dal centro della pagina (prima left e top in %, che ridisegnavano la pagina sotto)
   if (subito) { void e.offsetWidth; e.style.transition = ''; }
   c._targa = t;
 }
@@ -1214,7 +1244,7 @@ function cartaSotto(x, y) {
 }
 function toccoPagina(e) {
   if (presa || aperto || contattiAperti || !partito || salendo) return;
-  if (![scena, document.body, document.documentElement, $('#anelli')].includes(e.target)) return;   // #anelli: gli angoli del riquadro dell'obiettivo, fuori dal cerchio
+  if (![scena, document.body, document.documentElement, $('#anelli'), $('#anelli-nomi')].includes(e.target)) return;   // #anelli: gli angoli del riquadro dell'obiettivo, fuori dal cerchio
   const s = cartaSotto(e.clientX, e.clientY); if (s < 0) return;
   primoGesto();
   if (chiuso(s)) { portaSotto(s); notaTel(true); return; }
@@ -1482,8 +1512,8 @@ angNomi = -attivo * PASSO_NOMI; disegnaNomi(); disegnaZoom();
 addEventListener('resize', () => { giroMeta = stringiGiro(giroMeta); mettiGiro(giroBordo); });
 if (MUOVI && !qs.has('gira')) {
   tel.classList.add('intro', 'gira'); tel.style.setProperty('--iry', '-28deg'); tel.style.setProperty('--irx', '6deg');
-  requestAnimationFrame(() => requestAnimationFrame(() => { tel.classList.remove('gira'); tel.style.transition = 'transform 1.8s cubic-bezier(.2,.7,.2,1)'; tel.style.setProperty('--iry', '0deg'); tel.style.setProperty('--irx', '0deg'); setTimeout(() => { tel.style.transition = ''; tel.classList.remove('intro'); requestAnimationFrame(giro); }, 1850); }));
-} else requestAnimationFrame(giro);
+  requestAnimationFrame(() => requestAnimationFrame(() => { tel.classList.remove('gira'); tel.style.transition = 'transform 1.8s cubic-bezier(.2,.7,.2,1)'; tel.style.setProperty('--iry', '0deg'); tel.style.setProperty('--irx', '0deg'); setTimeout(() => { tel.style.transition = ''; tel.classList.remove('intro'); svegliaGiro(); }, 1850); }));
+} else svegliaGiro();
 if (qs.get('diaframma') !== null) { cornice.src = inLingua(SITI[attivo].src); $('#cosa-fa').textContent = SITI[attivo].fa; pronto(); }
 else mostraSito(attivo, true).then(() => {
   pronto();

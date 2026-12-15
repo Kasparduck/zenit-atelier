@@ -1580,7 +1580,12 @@ impostaPila();
 suScroll();
 const entra = () => document.body.classList.add('entrata');
 (document.fonts && document.fonts.ready ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 700))]) : Promise.resolve()).then(() => requestAnimationFrame(entra));
-try { mappaMilano($('#mappa-milano')); } catch (e) {}
+/* 15/12/2026: la mappa (MapLibre, WebGL) parte solo quando la sua parte della pagina si avvicina allo schermo. Prima partiva subito e lavorava anche dove
+   non si vedeva: nella vetrina lo Studio sta due volte (nella lente e, nascosto, a tutta pagina) e le due mappe rubavano fotogrammi all'obiettivo
+   (Franco: «la lente gira male e in modo poco fluido»). 900 px prima: chi scende ci arriva con la mappa già disegnata */
+(() => { const q = $('#mappa-milano'); if (!q) return; const parti = () => { try { mappaMilano(q); } catch (e) {} };
+  if (!('IntersectionObserver' in window)) return parti();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); parti(); } }, { rootMargin: '900px 0px' }); io.observe(q); })();
 </script>
 <script>/* telecomando per la vetrina (9/11/2026): quando il sito è mostrato dentro il telescopio della vetrina, la vetrina lo fa scorrere con un messaggio; da solo non fa niente */ addEventListener("message", e => { const d = e.data; if (d && typeof d.scorri === "number") scrollBy({ top: d.scorri, behavior: "instant" }); if (d && d.inizio) scrollTo({ top: 0, behavior: "instant" }); });</script>
 <script>/* dentro la vetrina Zenit Atelier: il tasto Esc riporta al telescopio; da solo non fa niente */ if (parent !== window) addEventListener("keydown", e => { if (e.key === "Escape") parent.postMessage({ esci: 1 }, "*"); });</script><!-- zenit-rovescio: uscendo dalla lente della vetrina Zenit Atelier il sito si rovescia e poi torna com'è (pezzo unico: progetti/vetrina/telescopio/pezzo-rovescio.html, si monta con strumenti/monta-rovescio.js) -->
