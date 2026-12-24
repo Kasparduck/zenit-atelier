@@ -1,0 +1,306 @@
+// Scritto da piani/quattro-tempi/genera.js: non toccare a mano.
+window.TEMPI = [
+ {
+  "k": "giorni",
+  "titolo": "I giorni",
+  "tempo": "Largo",
+  "voci": [
+   {
+    "voce": "cielo",
+    "nome": "La luna, da nuova a piena",
+    "numero": "14 giorni e 18 ore",
+    "dice": "Dalla luna nuova alla luna piena passano quattordici giorni e diciotto ore.",
+    "film": "luna-onde.mp4"
+   },
+   {
+    "voce": "vita",
+    "nome": "La crisalide della monarca",
+    "numero": "circa due settimane",
+    "dice": "Dentro la crisalide il bruco si disfa e si rifà farfalla in una quindicina di giorni; poi il guscio si spacca e la monarca esce piano, con le ali ancora molli da asciugare.",
+    "film": "crisalide-schiusa.mp4"
+   },
+   {
+    "voce": "vita",
+    "nome": "Undici giorni senza posarsi",
+    "numero": "13.560 km in 11 giorni",
+    "dice": "Nell’ottobre 2022 una giovane pittima minore è volata dall’Alaska alla Tasmania senza mai posarsi: 13.560 chilometri in undici giorni.",
+    "film": "pittima-mare.mp4"
+   }
+  ]
+ },
+ {
+  "k": "ore",
+  "titolo": "Le ore",
+  "tempo": "Andante",
+  "voci": [
+   {
+    "voce": "cielo",
+    "nome": "La marea che scende",
+    "numero": "circa 6 ore e 12 minuti",
+    "dice": "Dall’alta alla bassa marea passano circa sei ore e dodici minuti. Poi il mare torna.",
+    "film": "marea.mp4"
+   },
+   {
+    "voce": "vita",
+    "nome": "La regina della notte",
+    "numero": "una notte sola",
+    "dice": "La regina della notte si apre dopo il tramonto e all’alba si chiude. Non si riapre più.",
+    "film": "regina-fiore.mp4"
+   },
+   {
+    "voce": "uomo",
+    "nome": "Le candele di re Alfredo",
+    "numero": "4 ore ogni candela",
+    "dice": "Re Alfredo d’Inghilterra misurava il giorno con sei candele di cera segnate a tacche: ognuna bruciava quattro ore. Perché il vento non le affrettasse, le teneva in una lanterna di corno.",
+    "film": "candela-toni.mp4"
+   }
+  ]
+ },
+ {
+  "k": "minuti",
+  "titolo": "I minuti",
+  "tempo": "Allegro",
+  "voci": [
+   {
+    "voce": "terra",
+    "nome": "Il geyser Old Faithful",
+    "numero": "fino a 5 minuti",
+    "dice": "Nel parco di Yellowstone il geyser Old Faithful erutta circa ogni cento minuti: per un minuto e mezzo, a volte fino a cinque, l’acqua bollente sale fino a cinquantacinque metri. Poi tace fino alla volta dopo.",
+    "film": "geyser-toni.mp4"
+   },
+   {
+    "voce": "vita",
+    "nome": "Il cuore della balenottera azzurra",
+    "numero": "2 battiti al minuto",
+    "dice": "In immersione il cuore della balenottera azzurra rallenta fino a due battiti al minuto.",
+    "film": "balenottera.mp4"
+   },
+   {
+    "voce": "uomo",
+    "nome": "Il discorso di Gettysburg",
+    "numero": "due minuti, 272 parole",
+    "dice": "Il 19 novembre 1863, a Gettysburg, Lincoln parlò per circa due minuti: dieci periodi, duecentosettantadue parole. L’oratore prima di lui aveva parlato due ore.",
+    "film": "gettysburg-folla.mp4"
+   }
+  ]
+ },
+ {
+  "k": "secondi",
+  "titolo": "I secondi",
+  "tempo": "Presto",
+  "voci": [
+   {
+    "voce": "acqua",
+    "nome": "Una goccia di pioggia",
+    "numero": "circa 9 metri al secondo",
+    "dice": "Una grossa goccia di pioggia cade a circa nove metri al secondo. Quando tocca l’acqua, la corona che alza dura meno di un decimo di secondo.",
+    "film": "goccia.mp4"
+   },
+   {
+    "voce": "vita",
+    "nome": "Il colibrì",
+    "numero": "circa 53 battiti d’ala al secondo",
+    "dice": "Il colibrì golarossa batte le ali circa cinquantatré volte al secondo.",
+    "film": "colibri.mp4"
+   },
+   {
+    "voce": "uomo",
+    "nome": "Il diapason",
+    "numero": "440 vibrazioni al secondo",
+    "dice": "Il La del diapason vibra quattrocentoquaranta volte al secondo: è la nota su cui si accorda l’orchestra.",
+    "film": "diapason.mp4"
+   }
+  ]
+ }
+];
+
+(() => {
+  const B = document.body, R = document.documentElement;
+  const CALMO = matchMedia('(prefers-reduced-motion: reduce)').matches, TEL = matchMedia('(max-width: 860px)');
+  const contaHV = { tempi: 0, misure: 0 };
+  const geometriaHV = { rettangolo(e) { return e.getBoundingClientRect(); }, valore(e, nome) { return e[nome]; }, stile(e) { return getComputedStyle(e); } };
+  // C) la fascia, costruita dai dati
+  const SEZ = (window.__tempiRadice || document.getElementById('tempi')), FASCIA = SEZ.querySelector('.qt-fascia'), FILO = SEZ.querySelector('.qt-filo i'), ORA = SEZ.querySelector('.qt-ora');
+  const ROMANI = { giorni: 'I', ore: 'II', minuti: 'III', secondi: 'IV' };
+  const el = (tag, cls, testo) => { const e = document.createElement(tag); if (cls) e.className = cls; if (testo != null) e.textContent = testo; return e; };
+  const carte = [];
+  // IL LOGO (il numero 1, «Il filo»): ogni lancetta è disegnata verso le dodici e girata intorno al perno (100, 104); data-l dice quale è
+  // (h ore, m minuti, s secondi). Il puntino del mezzogiorno è grigio e sta dritto sopra il perno. Il disegno è ritagliato sul giro delle lancette
+  // (viewBox 16 2 168 186): il perno resta a metà della larghezza, così il logo si centra da solo nel riquadro.
+  const POSA = { h: 300, m: 60, s: 180 }, GIRI = { giorni: ['h', 6], ore: ['h', 3], minuti: ['m', 2], secondi: ['s', 1] };
+  function logo() {
+    const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('class', 'qt-logo'); s.setAttribute('viewBox', '16 2 168 186'); s.setAttribute('aria-hidden', 'true');
+    const ore = '<polygon points="95.8,116 104.2,116 101.6,56 98.4,56"/>', minuti = '<polygon points="97.3,118 102.7,118 101,26 99,26"/>', secondi = '<line x1="100" y1="126" x2="100" y2="24"/>';
+    const gira = (l, dentro) => '<g data-l="' + l + '" transform="rotate(' + POSA[l] + ' 100 104)">' + dentro + '</g>';
+    s.innerHTML = '<circle cx="100" cy="12" r="3.6" fill="#a2a2a2"/>' +
+      '<g fill="#ece5d8">' + gira('h', ore) + gira('m', minuti) + '</g>' +
+      '<g stroke="#8fb0ee" stroke-width="2" stroke-linecap="round">' + gira('s', secondi) + '</g>' +
+      '<circle cx="100" cy="104" r="4" fill="#0a0908" stroke="#ece5d8" stroke-width="1.8"/>';
+    return s;
+  }
+  (window.TEMPI || []).forEach((t, i) => {
+    const voci = (t.voci || []).filter(v => v && v.film);
+    if (!voci.length) return;                                               // un tempo senza filmati non compare
+    const c = el('div', 'qt-cartello');
+    c.append(el('span', 'qt-num', ROMANI[t.k] || String(i + 1)), el('h2', 'qt-titolo', t.titolo), el('em', 'qt-musica', t.tempo));
+    FASCIA.append(c);
+    voci.forEach(v => {
+      const a = el('article', 'qt-carta' + (carte.length % 2 ? ' qt-destra' : '')), f = el('div', 'qt-riq qt-film'), video = document.createElement('video');
+      video.muted = true; video.playsInline = true; video.preload = 'none';
+      video.setAttribute('muted', ''); video.setAttribute('playsinline', ''); video.setAttribute('aria-hidden', 'true');
+      video.poster = '../immagini/tempi/' + v.film.replace(/\.[^.]+$/, '.jpg'); video.src = '../immagini/tempi/' + v.film;
+      f.append(video);
+      const r = el('div', 'qt-riq qt-testo'), lg = logo();
+      r.append(el('span', 'qt-voce', v.voce), el('strong', 'qt-numero', v.numero), el('em', 'qt-nome', v.nome), el('p', 'qt-dice', v.dice), lg);
+      a.append(f, r); FASCIA.append(a);
+      carte.push({ e: a, v: video, tempo: t.titolo, k: t.k, x: 0, mani: Array.from(lg.querySelectorAll('[data-l]'), g => ({ g, l: g.getAttribute('data-l') })) });
+    });
+  });
+  const figli = FASCIA.childElementCount;
+  SEZ.style.setProperty('--carte', carte.length);
+  SEZ.style.setProperty('--cartelli', figli - carte.length);
+  SEZ.style.setProperty('--intervalli', Math.max(0, figli - 1));
+  const vuota = !carte.length;
+  if (vuota) SEZ.hidden = true; else ORA.textContent = carte[0].tempo;
+
+  // le misure: quanto la fascia è più larga dello schermo (= quanto in più è alta la sezione) e dove stanno i centri delle carte
+  let max = 0, cima = 0, mostra = 0, viva = -1, seguita = 0, attesa = 0, tratti = [], ultima = '';
+  const largo = () => !TEL.matches;
+  let visibile = false, sporca = true, larghezza = 0, altezza = 0, fondo = 0;
+  let cartaDiProva = null, ingresso = true;
+  // LE LANCETTE DEL LOGO: un tratto per tempo (da metà strada tra due tempi a metà strada tra i due dopo); «pos» sono i centri delle carte
+  // (di lato sul computer, in altezza sul telefono), «inizio» e «fine» i due capi della sezione nella stessa misura
+  function confini(pos, inizio, fine) {
+    const t = [];
+    carte.forEach((c, i) => { const u = t[t.length - 1]; if (u && u.k === c.k) u.ult = i; else t.push({ k: c.k, pri: i, ult: i }); });
+    t.forEach((u, j) => { u.da = j ? (pos[t[j - 1].ult] + pos[u.pri]) / 2 : inizio; u.a = j < t.length - 1 ? (pos[u.ult] + pos[t[j + 1].pri]) / 2 : fine; });
+    return t;
+  }
+  // dove si è (centro) → gli angoli: in ogni tratto gira una lancetta sola, le altre restano dove sono; con «riduci movimento» restano nella posa
+  // IL BATTITO (20/11/2026, Franco: «vorrei che le si vedesse girare in continuità e non solo quando si va giù… sembra che siano ferme»):
+  // sopra i giri dello scorrimento le lancette vanno da sole, piano: secondi un giro al minuto, minuti ogni 15 minuti, ore ogni 3 ore
+  const BATTITO = { s: 6, m: 0.4, h: 1 / 30 };   // gradi al secondo
+  function angoli(centro) {
+    const a = { h: POSA.h, m: POSA.m, s: POSA.s };
+    if (!CALMO) { const t = performance.now() / 1000; a.h += BATTITO.h * t; a.m += BATTITO.m * t; a.s += BATTITO.s * t; }
+    if (!CALMO) tratti.forEach(u => { const g = GIRI[u.k]; if (g && u.a > u.da) a[g[0]] += 360 * g[1] * Math.min(1, Math.max(0, (centro - u.da) / (u.a - u.da))); });
+    return a;
+  }
+  // (18/11/2026, fluidità sul telefono) «vede» dice quali carte sono vicine allo schermo: le lancette si riscrivono solo nei loro loghi (sul telefono
+  // se ne vedono una o due, ed erano 39 lancette riscritte a ogni passo dello scorrimento); una carta che arriva prende gli angoli di adesso prima
+  // di entrare nello schermo. Senza «vede» (il computer) si scrivono tutte, come prima.
+  let battito = 0, ultimoCentro = null, ultimoVede = null;
+  function batti() {
+    battito = 0;
+    if (!visibile || document.hidden || ultimoCentro === null) return;
+    lancette(ultimoCentro, ultimoVede || (i => Math.abs(carte[i].x - ultimoCentro) < larghezza));   // sul computer: solo le carte vicine
+    if (!battito) battito = requestAnimationFrame(batti);   // un solo giro per fotogramma: lancette() l'ha già riacceso (20/11: due giri raddoppiavano e la pagina si bloccava)
+  }
+  function lancette(centro, vede) {
+    ultimoCentro = centro; ultimoVede = vede || null;
+    if (!battito && !CALMO && visibile && !document.hidden) battito = requestAnimationFrame(batti);
+    const a = angoli(centro), chiave = a.h.toFixed(1) + ' ' + a.m.toFixed(1) + ' ' + a.s.toFixed(1);
+    if (chiave === ultima && !vede) return;
+    ultima = chiave;
+    carte.forEach((c, i) => { if (c.ang === chiave || (vede && !vede(i))) return; c.ang = chiave;
+      c.mani.forEach(x => x.g.setAttribute('transform', 'rotate(' + a[x.l].toFixed(1) + ' 100 104)')); });
+  }
+  window.QT = { angoli: () => ultima, tratti: () => tratti.map(u => u.k + ' ' + Math.round(u.da) + '→' + Math.round(u.a)).join(' | ') };   // per le prove
+  // PAGINA-FLUIDA 2 — Tutte le letture in un blocco, prima di scrivere la posa del fotogramma.
+  function misura(y) {
+    const r = geometriaHV.rettangolo(SEZ);
+    cima = r.top + y; fondo = cima + r.height;
+    altezza = geometriaHV.valore(window, 'innerHeight');
+    if (largo()) {
+      larghezza = geometriaHV.valore(R, 'clientWidth');
+      max = Math.max(0, geometriaHV.valore(FASCIA, 'offsetWidth') - larghezza);
+      carte.forEach(c => { c.x = geometriaHV.valore(c.e, 'offsetLeft') + geometriaHV.valore(c.e, 'offsetWidth') / 2; });
+      tratti = confini(carte.map(c => c.x), larghezza / 2, max + larghezza / 2);
+    } else {
+      carte.forEach(c => {
+        const box = geometriaHV.rettangolo(c.e);
+        c.alta = box.height; c.x = box.top + y + box.height / 2;
+      });
+      const ys = carte.map(c => c.x);
+      tratti = confini(ys, ys[0] - altezza / 2, ys[ys.length - 1]);
+    }
+    sporca = false;
+  }
+  const meta = y => Math.min(max, Math.max(0, y - cima));
+  // IL SOLO MOVIMENTO: la fascia va di lato quanto si scende, e la posizione mostrata insegue quella vera con un ritardo morbido
+  function giro() {
+    seguita = 0;
+    if (!visibile || document.hidden) return;
+    contaHV.tempi++;
+    let y = geometriaHV.valore(window, 'scrollY');
+    if (sporca) misura(y);
+    if (y + altezza <= cima || y >= fondo) { accendi(-1); return; }
+    const prova = cartaDiProva;
+    if (prova !== null) {
+      const c = carte[prova];
+      y = largo() ? cima + Math.min(max, Math.max(0, c.x - larghezza / 2)) : c.x - Math.max(c.alta, altezza) / 2;
+      scrollTo(0, y); cartaDiProva = null;
+      requestAnimationFrame(() => requestAnimationFrame(() => B.classList.add('posato')));
+    }
+    if (!largo()) { scegliTel(y); return; }
+    const m = meta(y);
+    // PAGINA-FLUIDA 7 — Rientrando dal finale la fascia è già all'estremo giusto.
+    mostra = ingresso || CALMO || prova !== null ? m : mostra + (m - mostra) * .14;
+    ingresso = false;
+    if (Math.abs(m - mostra) < .25) mostra = m;
+    FASCIA.style.transform = 'translate3d(' + (-mostra).toFixed(2) + 'px, 0, 0)';
+    FILO.style.transform = 'scaleX(' + (max ? mostra / max : 0).toFixed(4) + ')';
+    lancette(mostra + larghezza / 2);
+    const dentro = y > cima - altezza * .5 && y < cima + max + altezza * .5;   // il palco è almeno per metà sullo schermo
+    if (!dentro) accendi(-1);
+    else { const centro = mostra + larghezza / 2; let k = 0; carte.forEach((c, i) => { if (Math.abs(c.x - centro) < Math.abs(carte[k].x - centro)) k = i; }); accendi(k); }
+    if (mostra !== m) seguita = requestAnimationFrame(giro);
+  }
+  function sveglia() { if (visibile && !document.hidden && !seguita) seguita = requestAnimationFrame(giro); }
+  function invalida() { sporca = true; sveglia(); }
+  function scegliTel(y) {
+    const centro = y + altezza / 2;
+    lancette(centro, i => Math.abs(carte[i].x - centro) < altezza * 1.3);
+    let k = -1, d = altezza * .5;
+    carte.forEach((c, i) => { const s = Math.abs(c.x - centro); if (s < d) { d = s; k = i; } });
+    accendi(k);
+  }
+  // una carta viva: piena, e il suo filmato parte da capo e va una volta sola (resta sull'ultimo fotogramma); le altre ferme sul primo
+  function accendi(k) {
+    if (k === viva) return;
+    clearTimeout(attesa);
+    if (viva >= 0) { const c = carte[viva]; c.e.classList.remove('qt-viva'); c.v.pause(); if (c.v.currentTime) c.v.currentTime = 0; }
+    viva = k;
+    if (k < 0) return;
+    const c = carte[k]; c.e.classList.add('qt-viva'); ORA.textContent = c.tempo;
+    attesa = setTimeout(() => { if (c.v.currentTime) c.v.currentTime = 0; c.v.play().catch(() => {}); }, 450);
+  }
+  function attivaTempi() {
+    if (visibile && !document.hidden) {
+      addEventListener('scroll', sveglia, { passive: true });
+      sveglia();
+    } else {
+      ingresso = true;
+      removeEventListener('scroll', sveglia);
+      cancelAnimationFrame(seguita); seguita = 0; accendi(-1);
+      cancelAnimationFrame(battito); battito = 0;
+    }
+  }
+  if (!vuota) {
+    new IntersectionObserver(voci => {
+      const v = voci[voci.length - 1];
+      visibile = v.isIntersecting && v.intersectionRect.height > 0;
+      attivaTempi();
+    }, { threshold: [0, .000001] }).observe(SEZ);
+    // Un cambio d'altezza sopra le carte sposta i loro centri nel documento.
+    const dimensioni = new ResizeObserver(invalida);
+    [document.getElementById('otto'), SEZ].filter(Boolean).forEach(e => dimensioni.observe(e));
+    addEventListener('resize', invalida);
+    document.addEventListener('lingua', invalida);
+    document.addEventListener('visibilitychange', attivaTempi);
+    TEL.addEventListener('change', () => { accendi(-1); mostra = 0; invalida(); });
+    if (document.fonts) { document.fonts.ready.then(invalida); document.fonts.addEventListener('loadingdone', invalida); }
+  }
+
+})();
